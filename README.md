@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/bhedanikhilkumar-code/animate-anything/actions/workflows/ci.yml/badge.svg)](https://github.com/bhedanikhilkumar-code/animate-anything/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/bhedanikhilkumar-code/animate-anything)](https://github.com/bhedanikhilkumar-code/animate-anything/releases/latest)
+[![Website](https://img.shields.io/badge/Live%20Site-GitHub%20Pages-ff6b6b)](https://bhedanikhilkumar-code.github.io/animate-anything/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Works across **Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code, GitHub Copilot, Claude Code, OpenAI Codex, Cursor, Windsurf, Gemini CLI**, and any agent that supports the open [`agentskills.io`](https://agentskills.io) `SKILL.md` standard (or can run Python 3).
