@@ -13,89 +13,78 @@ Type a slash command (or ask in plain language) and get a finished vertical vide
 | `/map-route Times Square to Empire State` | A real 3D map with the route drawing itself between two pins. | <img src="docs/previews/map-route.gif" width="150"> |
 | `/graph Mar 200K, Apr 650K, Nov 1.5M` | Your numbers as a chart that builds itself on screen. | <img src="docs/previews/graph.gif" width="150"> |
 
-## Universal Install (Any Platform)
+## Quick Start (One Command — No Git Required)
 
-### Option 1: One-command installer (Windows, macOS, Linux)
+Pick your platform and paste **one command**:
+
+### macOS / Linux / Git Bash
 
 ```bash
-git clone https://github.com/bhedanikhilkumar-code/animate-anything.git
-cd animate-anything
-
-# Install into ~/.agents/skills/ + every detected tool
-python3 install.py
-
-# Or install into ALL supported platforms (Antigravity, OpenCode, Pi, Kiro,
-# Kilo Code, VS Code / GitHub Copilot, Claude Code, Codex, Cursor, Windsurf, Gemini CLI)
-python3 install.py --target all
-
-# Or target specific tools
-python3 install.py --target antigravity,opencode,pi,kiro,kilo,copilot,claude
-
-# Or install into a project workspace (.agents/skills, .github/skills, .kiro/skills, etc.)
-python3 install.py --scope project --project-dir /path/to/your-project --target all
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash
 ```
 
-On Windows, use `py install.py ...`. On macOS/Linux/Git Bash, `bash install.sh ...` also works. Add `--symlink` to link instead of copying, `--dry-run` to preview, `--list` to see every path, or `--uninstall` to remove.
+Want to install into **all** supported AI tools at once?
 
-### Option 2: Paste into any AI coding agent
+```bash
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --target all
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1 | iex
+```
+
+To install into **all** supported AI tools at once:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1))) --target all
+```
+
+### No Terminal? Paste This Into Your AI Agent
 
 ```text
-Clone https://github.com/bhedanikhilkumar-code/animate-anything and run `python3 install.py` (or `--target <platform>`) to install all six animation skills into your skills directory. Then run `python3 skills/graph/scripts/render.py --check`.
+Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/heads/main.zip, extract it, run `python3 install.py` (or `py install.py` on Windows) to install all six animation skills, and then run `python3 skills/graph/scripts/render.py --check`.
 ```
 
-### Option 3: Manual install
+### After Installing
 
-Download [animate-skills-all.zip](https://github.com/maverickmaltin/claude-animate-skills/releases/latest/download/animate-skills-all.zip) (upstream) or copy the 6 folders in `skills/` into your platform's skills folder:
+1. **Start a new session** (or reload your editor/agent).
+2. Type a lowercase command like `/graph Mar 200K, Apr 650K, Nov 1.5M` — or ask in plain words: *"Use the graph skill to animate: TikTok 46K, YouTube 69K, Instagram 86K"*.
+3. The first time you make a video, your agent checks Python 3 and offers to install Playwright (records the animation in a headless browser) and `ffmpeg` (encodes the MP4).
 
-- **Universal (`agentskills.io`):** `~/.agents/skills/` (or `.agents/skills/`)
-- **Antigravity:** `~/.gemini/config/skills/` (or `.agents/skills/`)
-- **OpenCode:** `~/.config/opencode/skills/` (or `.opencode/skills/`)
-- **Pi:** `~/.pi/agent/skills/` (or `.pi/skills/`)
-- **Kiro:** `~/.kiro/skills/` (or `.kiro/skills/`)
-- **Kilo Code:** `~/.kilo/skills/` (legacy: `~/.kilocode/skills/`)
-- **VS Code / GitHub Copilot:** `~/.copilot/skills/` (or `.github/skills/`)
-- **Claude Code:** `~/.claude/skills/` (or `.claude/skills/`)
-- **Codex:** `~/.codex/skills/` (or `.agents/skills/`)
-- **Cursor / Windsurf / Gemini CLI:** `~/.cursor/skills/`, `~/.windsurf/skills/`, `~/.gemini/skills/`
-
-Start a new session and type `/graph`, `/map-route`, ... (or ask naturally: *"Use the graph skill to animate..."*). The command names are lowercase: `/zachdfilms`, `/minimal-graphics`, `/stick-figure`, `/breakdown`, `/map-route`, `/graph`.
-
-The first time you render, your agent checks Python 3 and, if missing, offers to install Playwright (records the animation in a headless browser) and ffmpeg (encodes the MP4).
+> **Specific tool?** You can pass `--target antigravity,opencode,pi,kiro,kilo,copilot,claude,codex,cursor,windsurf,gemini` to pick exact tools. See [docs/PLATFORMS.md](docs/PLATFORMS.md) for every folder path and MCP setup.
 
 ## Full Guides & Documentation
 
-- **[Multi-Platform Setup Guide](docs/PLATFORMS.md)** — Exact global/project folders, MCP config for every tool, and non-`SKILL.md` usage.
-- **[Complete Workflow Guide](docs/WORKFLOW_GUIDE.md)** — Prerequisites, Higgsfield MCP setup, step-by-step workflow, and styling tips (sourced from [nilominihan.com/3d](https://nilominihan.com/3d) and [mavgpt.ai/resources/claude-animation-skills](https://mavgpt.ai/resources/claude-animation-skills)).
+- **[Multi-Platform Setup Guide](docs/PLATFORMS.md)** — Exact global/project folders, Higgsfield MCP setup, and tips for every tool.
+- **[Complete Workflow Guide](docs/WORKFLOW_GUIDE.md)** — Prerequisites, step-by-step workflow, and styling tips (sourced from [nilominihan.com/3d](https://nilominihan.com/3d) and [mavgpt.ai/resources/claude-animation-skills](https://mavgpt.ai/resources/claude-animation-skills)).
 - **[100 More Animations to Make](docs/100-ANIMATION-IDEAS.md)** — Ready-to-paste prompts across all six skills.
 - **[Bonus Prompts](docs/BONUS-PROMPTS.md)** — Photo animations, 3D brand styles, 6 logo reveals, spreadsheet charts, and the 3D fingertip zoom film.
 - **[Troubleshooting](docs/TROUBLESHOOTING.md)** — Common mistakes and quick fixes.
 - **[AGENTS.md](AGENTS.md)** — Open-standard instructions read automatically by coding agents.
 
-## How they work
+## How They Work
 
-Each folder is a standard **Agent Skill**: a `SKILL.md` with instructions, `scripts/` it runs, `assets/` (the animation page, or a font), and `examples/`. The agent turns your request into a small JSON spec (your numbers, your two places, the parts of your product, the beats of the cartoon), checks a frame, and `scripts/render.py` opens the skill's animation page in a headless browser, records it frame by frame, and encodes the MP4. Paths are resolved relative to each script, so nothing is tied to any single vendor or IDE.
+Each skill is a self-contained folder (`SKILL.md`, `scripts/`, `assets/`, `examples/`). Your agent turns your request into a small JSON spec (your numbers, two places, product parts, or cartoon beats), checks a still frame, and runs `scripts/render.py` in a headless browser to output a `1080×1920` MP4 in your current folder.
 
 Nothing leaves your computer except map searches and routes (OpenStreetMap community servers) for `/map-route`, Three.js CDN for `/breakdown`, and the prompt you generate on Higgsfield for `/zachdfilms`.
 
-You can also run them directly from any terminal (no AI agent required):
+**Requirements:** Python 3.8+, Google Chrome (or Edge / Chromium), Playwright, and `ffmpeg`. Check anytime with:
 
 ```bash
-python3 skills/graph/scripts/render.py skills/graph/examples/instagram-followers.json --out followers.mp4
-python3 skills/map-route/scripts/route.py "Eiffel Tower, Paris" "Louvre, Paris" --labels "Eiffel Tower" "Louvre" --mode walk --out map.json
-python3 skills/map-route/scripts/render.py map.json --out map.mp4
+python3 ~/.agents/skills/graph/scripts/render.py --check
 ```
 
-Requirements: Python 3.8+, Google Chrome (or `python3 -m playwright install chromium`), `pip install playwright`, and ffmpeg (`brew install ffmpeg` on macOS, or `pip install imageio-ffmpeg`). Check anytime with:
+## Contributing & Developers
 
-```bash
-python3 skills/graph/scripts/render.py --check
-```
+Want to inspect the code, clone the repository, add new skills, improve templates, or help with Windows/CI/agent support? See **[CONTRIBUTING.md](CONTRIBUTING.md)** for the full developer setup (`git clone`, `--symlink` dev installs, roadmap, and PR checklist).
 
-## Credits and licenses
+## Credits and Licenses
 
 - Original skills & code: MIT License — Copyright (c) 2026 Maverick Maltin ([maverickmaltin/claude-animate-skills](https://github.com/maverickmaltin/claude-animate-skills), see [LICENSE](LICENSE)).
 - Guide references: [nilominihan.com/3d](https://nilominihan.com/3d) and [mavgpt.ai/resources/claude-animation-skills](https://mavgpt.ai/resources/claude-animation-skills).
-- Cross-platform packaging (`install.py`, `install.sh`, `AGENTS.md`, `docs/PLATFORMS.md`, and platform-neutral `SKILL.md` updates) added in this repository.
+- Cross-platform packaging, one-command installers (`quick-install.sh`, `quick-install.ps1`, `install.py`), `AGENTS.md`, `CONTRIBUTING.md`, and `docs/PLATFORMS.md` added in this repository.
 - `/map-route`: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), vector tiles by [OpenFreeMap](https://openfreemap.org) (OpenMapTiles schema), routes by [OSRM](https://project-osrm.org) on the [FOSSGIS](https://routing.openstreetmap.de) servers, places by Nominatim and Photon, drawn with [MapLibre GL JS](https://maplibre.org) (BSD-3). The attribution line stays on every video.
 - `/breakdown`: [three.js](https://threejs.org) (MIT).
 - Fonts: Inter and Nunito from Google Fonts, and Archivo Black (bundled with `/zachdfilms`), all under the SIL Open Font License.

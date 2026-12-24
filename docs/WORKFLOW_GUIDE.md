@@ -26,32 +26,32 @@ These skills work across **Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code, 
 
 ---
 
-## 02. Install All Six Skills (Any Platform)
+## 02. Install All Six Skills (One Command — Any Platform)
 
-### Option A: Universal installer (recommended)
+### Option A: macOS / Linux / Git Bash
 
 ```bash
-git clone https://github.com/bhedanikhilkumar-code/animate-anything.git
-cd animate-anything
-
 # Install into ~/.agents/skills/ + every detected platform
-python3 install.py
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash
 
 # Or install into ALL supported platforms globally
-python3 install.py --target all
-
-# Or target specific platforms
-python3 install.py --target antigravity,opencode,pi,kiro,kilo,copilot,claude
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --target all
 ```
 
-*(On Windows use `py install.py`. On macOS/Linux/Git Bash `bash install.sh` also works. See [PLATFORMS.md](PLATFORMS.md) for project-level installs and every exact folder path.)*
+### Option B: Windows (PowerShell)
 
-### Option B: Let your agent install them
+```powershell
+irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1 | iex
+```
+
+*(For `--target all`, specific platforms, project-level installs, and folder paths, see [PLATFORMS.md](PLATFORMS.md). For developer `git clone` setup, see [CONTRIBUTING.md](../CONTRIBUTING.md).)*
+
+### Option C: Let your agent install them
 
 Paste this into any coding agent:
 
 ```text
-Clone https://github.com/bhedanikhilkumar-code/animate-anything and run `python3 install.py` (or `--target <your-platform>`) so all six animation skills are installed in your skills directory. Then run `python3 skills/graph/scripts/render.py --check`.
+Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/heads/main.zip, extract it, run `python3 install.py` (or `py install.py` on Windows) so all six animation skills are installed in your skills directory, and then run `python3 skills/graph/scripts/render.py --check`.
 ```
 
 Start a **new session** and confirm all six appear (lowercase):

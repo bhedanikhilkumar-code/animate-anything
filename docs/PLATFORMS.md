@@ -4,38 +4,35 @@ All 6 skills in this repository follow the open **[Agent Skills (`agentskills.io
 
 ---
 
-## Quick Universal Install
+## Quick Universal Install (No Git Required)
 
-Clone the repository once, then run [`install.py`](../install.py) (works on **Windows, macOS, and Linux** — Python 3 standard library only) or [`install.sh`](../install.sh):
+### macOS / Linux / Git Bash
 
 ```bash
-git clone https://github.com/bhedanikhilkumar-code/animate-anything.git
-cd animate-anything
-
 # 1. Recommended: install into ~/.agents/skills/ + every detected platform
-python3 install.py
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash
 
 # 2. Or install into ALL supported platforms at once
-python3 install.py --target all
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --target all
 
 # 3. Or pick specific platforms
-python3 install.py --target antigravity,opencode,pi,kiro,kilo,copilot,claude
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --target antigravity,opencode,pi,kiro,kilo,copilot,claude
 
 # 4. Or install into a project workspace instead of globally
-python3 install.py --scope project --project-dir /path/to/your-project --target all
-
-# Optional: use symlinks instead of copying (easy updates via `git pull`)
-python3 install.py --target all --symlink
-
-# Optional: list all targets & paths, or preview with --dry-run
-python3 install.py --list
-python3 install.py --target all --dry-run
-
-# Uninstall
-python3 install.py --target all --uninstall
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --scope project --project-dir /path/to/your-project --target all
 ```
 
-> **Windows:** Replace `python3` with `py` (for example, `py install.py --target all`).
+### Windows (PowerShell)
+
+```powershell
+# Recommended: detected platforms + universal ~/.agents/skills/
+irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1 | iex
+
+# Install into ALL supported platforms at once
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1))) --target all
+```
+
+> **Developers / Contributors:** For cloning, symlinks (`--symlink`), testing, and contributing, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ---
 
