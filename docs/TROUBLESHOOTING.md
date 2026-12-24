@@ -19,4 +19,6 @@ Common mistakes and quick fixes across **Antigravity, OpenCode, Pi, Kiro, Kilo C
 | `/breakdown` gets a part wrong | Tell the agent what's wrong (e.g., `"the battery sits under the screen"`) and ask it to re-render. |
 | A 3D render comes out black | Add `--no-gpu` when running `render.py`. |
 | Something fails on Windows | The skills were originally tested on macOS. Use `py` instead of `python3`, run `py install.py`, and paste any error into your agent to fix. |
-| The automated install didn't work | Run `python3 install.py --target all --dry-run` to inspect paths, or manually copy the 6 folders inside `skills/` into your tool's skills folder from [PLATFORMS.md](PLATFORMS.md). |
+| The automated install didn't work | Run `python3 install.py --target all --dry-run` to inspect paths, or download [animate-skills-all.zip](https://github.com/bhedanikhilkumar-code/animate-anything/releases/latest/download/animate-skills-all.zip) and copy the 6 folders into your tool's skills folder from [PLATFORMS.md](PLATFORMS.md). |
+| Missing Playwright, Chromium, or ffmpeg | Run `python3 install.py --setup-deps` (or pass `--setup-deps` during `quick-install.sh`) to automatically detect and install missing dependencies (uses `~/.animate-skills` venv if system Python is externally managed). |
+| Want the latest version later | Re-run the one-command Quick Start, or run `python3 install.py --update --target all`. |

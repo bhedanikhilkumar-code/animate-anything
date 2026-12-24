@@ -10,11 +10,18 @@ Claude Code, Codex, Cursor, Windsurf, Gemini CLI, and the open agentskills.io
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
+import urllib.request
+import zipfile
 from pathlib import Path
 
+REPO_OWNER = "bhedanikhilkumar-code"
+REPO_NAME = "animate-anything"
 REPO_ROOT = Path(__file__).resolve().parent
 SKILLS_SRC = REPO_ROOT / "skills"
 SKILL_NAMES = [
@@ -157,7 +164,6 @@ def resolve_targets(
                 valid = ", ".join(sorted(list(PLATFORMS.keys()) + ["vscode", "detected", "all"]))
                 raise SystemExit(f"Unknown target '{name}'. Valid targets: {valid}")
 
-    # Deduplicate resolved destination directories while preserving order
     dest_map: dict[Path, list[str]] = {}
     base = home if scope == "global" else project_dir
     for key in dict.fromkeys(selected):
@@ -209,9 +215,130 @@ def print_table() -> None:
         print(f"{key:<12} {label:<36} ~/{g_rel:<24} ./{p_rel}")
 
 
+def _venv_python(venv_dir: Path) -> Path:
+    if os.name == "nt":
+        return venv_dir / "Scripts" / "python.exe"
+    return venv_dir / "bin" / "python"
+
+
+def _run_dep_check(python_exe: str, check_script: Path) -> dict:
+    proc = subprocess.run(
+        [python_exe, str(check_script), "--check"],
+        capture_output=True,
+        text=True,
+    )
+    raw = (proc.stdout or "").strip()
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        return {"ready": False, "playwright": False, "browser": None, "ffmpeg": None, "error": proc.stderr.strip() or raw}
+
+
+def setup_dependencies(dry_run: bool) -> int:
+    """Check and install Playwright, Chromium (if needed), and imageio-ffmpeg."""
+    check_script = SKILLS_SRC / "graph" / "scripts" / "render.py"
+    if not check_script.is_file():
+        print(f"Error: Check script not found at {check_script}", file=sys.stderr)
+        return 1
+
+    venv_dir = Path.home() / ".animate-skills"
+    venv_py = _venv_python(venv_dir)
+    python_exe = str(venv_py) if venv_py.is_file() else sys.executable
+
+    print(f"\nChecking rendering dependencies using {python_exe}...")
+    info = _run_dep_check(python_exe, check_script)
+    print(json.dumps(info, indent=2))
+    if info.get("ready"):
+        print("All rendering dependencies are already ready!")
+        return 0
+
+    pip_pkgs: list[str] = []
+    if not info.get("playwright"):
+        pip_pkgs.append("playwright")
+    if not info.get("ffmpeg"):
+        pip_pkgs.append("imageio-ffmpeg")
+    need_chromium = not info.get("browser")
+
+    if dry_run:
+        if pip_pkgs:
+            print(f"[dry-run] Would run: {python_exe} -m pip install {' '.join(pip_pkgs)}")
+        if need_chromium:
+            print(f"[dry-run] Would run: {python_exe} -m playwright install chromium")
+        return 0
+
+    if pip_pkgs:
+        cmd = [python_exe, "-m", "pip", "install", *pip_pkgs]
+        print(f"\nInstalling Python packages: {' '.join(pip_pkgs)}...")
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode != 0:
+            combined = f"{proc.stdout}\n{proc.stderr}".lower()
+            if "externally-managed" in combined or "pep 668" in combined:
+                print(
+                    f"System Python is externally managed; creating private venv at {venv_dir}..."
+                )
+                subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], check=True)
+                python_exe = str(venv_py)
+                subprocess.run(
+                    [python_exe, "-m", "pip", "install", "playwright", "imageio-ffmpeg"],
+                    check=True,
+                )
+                need_chromium = True
+            else:
+                print(proc.stdout)
+                print(proc.stderr, file=sys.stderr)
+                return proc.returncode
+
+    if need_chromium:
+        print("\nInstalling headless Chromium via Playwright (one-time ~150 MB download)...")
+        subprocess.run([python_exe, "-m", "playwright", "install", "chromium"], check=True)
+
+    print("\nRe-checking rendering dependencies...")
+    final_info = _run_dep_check(python_exe, check_script)
+    print(json.dumps(final_info, indent=2))
+    if final_info.get("ready"):
+        print("Success! Rendering environment is ready.")
+        if python_exe == str(venv_py):
+            print(f"Tip: Use {python_exe} when running skill scripts manually.")
+        return 0
+    print("Some dependencies still need attention. See 'fix' above.", file=sys.stderr)
+    return 1
+
+
+def update_from_github(args: argparse.Namespace) -> int:
+    """Download the latest archive from GitHub and run its install.py (no git required)."""
+    branch = os.environ.get("ANIMATE_ANYTHING_BRANCH", "main")
+    url = f"https://github.com/{REPO_OWNER}/{REPO_NAME}/archive/refs/heads/{branch}.zip"
+    print(f"Downloading latest {REPO_OWNER}/{REPO_NAME} ({branch})...")
+
+    if args.dry_run:
+        print(f"[dry-run] Would download {url} and reinstall selected targets.")
+        return 0
+
+    forward: list[str] = []
+    for t in args.target:
+        forward.extend(["--target", t])
+    forward.extend(["--scope", args.scope])
+    if args.scope == "project":
+        forward.extend(["--project-dir", str(args.project_dir.resolve())])
+    if args.setup_deps:
+        forward.append("--setup-deps")
+
+    with tempfile.TemporaryDirectory(prefix="animate-anything-update-") as tmp:
+        tmp_path = Path(tmp)
+        zip_path = tmp_path / "repo.zip"
+        urllib.request.urlretrieve(url, zip_path)
+        with zipfile.ZipFile(zip_path) as zf:
+            zf.extractall(tmp_path)
+        extracted = tmp_path / f"{REPO_NAME}-{branch}"
+        installer = extracted / "install.py"
+        if not installer.is_file():
+            raise SystemExit(f"Expected install.py not found in downloaded archive: {extracted}")
+        return subprocess.run([sys.executable, str(installer), *forward]).returncode
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Install the 6 animate-anything Agent Skills on any AI coding platform."
+        description="Install, update, or configure dependencies for the 6 animate-anything Agent Skills."
     )
     parser.add_argument(
         "-t",
@@ -243,6 +370,16 @@ def main() -> int:
         help="Create symlinks pointing to this repo instead of copying files.",
     )
     parser.add_argument(
+        "--setup-deps",
+        action="store_true",
+        help="Check and install Playwright, Chromium (if needed), and imageio-ffmpeg.",
+    )
+    parser.add_argument(
+        "--update",
+        action="store_true",
+        help="Download the latest version from GitHub and reinstall (no git required).",
+    )
+    parser.add_argument(
         "--uninstall",
         action="store_true",
         help="Remove the 6 skills from the selected target directories.",
@@ -262,6 +399,9 @@ def main() -> int:
     if args.list:
         print_table()
         return 0
+
+    if args.update:
+        return update_from_github(args)
 
     if not SKILLS_SRC.is_dir():
         raise SystemExit(f"Skills directory not found: {SKILLS_SRC}")
@@ -286,13 +426,18 @@ def main() -> int:
             else:
                 install_skill(src, dst, args.symlink, args.dry_run)
 
+    dep_status = 0
+    if args.setup_deps and not args.uninstall:
+        dep_status = setup_dependencies(args.dry_run)
+
     print("\nDone! Start a new session (or reload your editor/agent) to load the skills.")
-    if not args.uninstall:
+    if not args.uninstall and not args.setup_deps:
         print(
             "Tip: Check rendering dependencies anytime with:\n"
-            "  python3 skills/graph/scripts/render.py --check"
+            "  python3 ~/.agents/skills/graph/scripts/render.py --check\n"
+            "Or install missing Playwright/Chromium/ffmpeg automatically with --setup-deps."
         )
-    return 0
+    return dep_status
 
 
 if __name__ == "__main__":

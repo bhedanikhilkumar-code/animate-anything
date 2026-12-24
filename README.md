@@ -1,5 +1,9 @@
 # 6 Universal AI Agent Skills to Animate Anything
 
+[![CI](https://github.com/bhedanikhilkumar-code/animate-anything/actions/workflows/ci.yml/badge.svg)](https://github.com/bhedanikhilkumar-code/animate-anything/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/bhedanikhilkumar-code/animate-anything)](https://github.com/bhedanikhilkumar-code/animate-anything/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Works across **Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code, GitHub Copilot, Claude Code, OpenAI Codex, Cursor, Windsurf, Gemini CLI**, and any agent that supports the open [`agentskills.io`](https://agentskills.io) `SKILL.md` standard (or can run Python 3).
 
 Type a slash command (or ask in plain language) and get a finished vertical video (`1080×1920` MP4), made for real: drawn on your computer from your numbers, real maps and real 3D, or generated with Seedance 2.5.
@@ -53,7 +57,7 @@ Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/
 2. Type a lowercase command like `/graph Mar 200K, Apr 650K, Nov 1.5M` — or ask in plain words: *"Use the graph skill to animate: TikTok 46K, YouTube 69K, Instagram 86K"*.
 3. The first time you make a video, your agent checks Python 3 and offers to install Playwright (records the animation in a headless browser) and `ffmpeg` (encodes the MP4).
 
-> **Specific tool?** You can pass `--target antigravity,opencode,pi,kiro,kilo,copilot,claude,codex,cursor,windsurf,gemini` to pick exact tools. See [docs/PLATFORMS.md](docs/PLATFORMS.md) for every folder path and MCP setup.
+> **Specific tool?** Pass `--target antigravity,opencode,pi,kiro,kilo,copilot,claude,codex,cursor,windsurf,gemini` to pick exact tools. Add `--setup-deps` to also auto-install Playwright, Chromium, and `ffmpeg` in one step (or `--update` later to pull the latest version). See [docs/PLATFORMS.md](docs/PLATFORMS.md) for every folder path and MCP setup.
 
 ## Full Guides & Documentation
 

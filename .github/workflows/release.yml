@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package skill ZIPs
+        run: |
+          mkdir -p dist
+          python3 - <<'EOF'
+          import pathlib, zipfile
+
+          skills_root = pathlib.Path("skills")
+          dist = pathlib.Path("dist")
+
+          with zipfile.ZipFile(dist / "animate-skills-all.zip", "w", zipfile.ZIP_DEFLATED) as all_zip:
+              for skill_dir in sorted(p for p in skills_root.iterdir() if p.is_dir()):
+                  individual = dist / f"{skill_dir.name}.zip"
+                  with zipfile.ZipFile(individual, "w", zipfile.ZIP_DEFLATED) as one_zip:
+                      for f in sorted(skill_dir.rglob("*")):
+                          if f.is_file() and "__pycache__" not in f.parts:
+                              rel = f.relative_to(skills_root)
+                              one_zip.write(f, rel)
+                              all_zip.write(f, rel)
+                  print(f"Created {individual}")
+              if pathlib.Path("LICENSE").is_file():
+                  all_zip.write("LICENSE", "LICENSE")
+          print("Created dist/animate-skills-all.zip")
+          EOF
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/*.zip --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/*.zip --generate-notes --title "${GITHUB_REF_NAME}"
+          fi

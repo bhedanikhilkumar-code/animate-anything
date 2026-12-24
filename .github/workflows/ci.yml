@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate skills & scripts (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile-check Python scripts
+        shell: bash
+        run: python -m py_compile install.py skills/*/scripts/*.py
+
+      - name: Validate SKILL.md frontmatter and cross-platform rules
+        shell: bash
+        run: |
+          python - <<'EOF'
+          import pathlib, re, sys
+
+          errors = []
+          skills = sorted(pathlib.Path("skills").iterdir())
+          if not skills:
+              errors.append("No skill directories found under skills/")
+
+          for skill_dir in skills:
+              if not skill_dir.is_dir():
+                  continue
+              name = skill_dir.name
+              if name != name.lower():
+                  errors.append(f"{name}: folder name must be lowercase")
+              skill_md = skill_dir / "SKILL.md"
+              if not skill_md.is_file():
+                  errors.append(f"{name}: missing SKILL.md")
+                  continue
+              text = skill_md.read_text(encoding="utf-8")
+              if "CLAUDE_SKILL_DIR" in text:
+                  errors.append(f"{skill_md}: contains vendor-only CLAUDE_SKILL_DIR")
+              if not text.startswith("---\n"):
+                  errors.append(f"{skill_md}: missing YAML frontmatter")
+                  continue
+              fm = text.split("---\n", 2)[1]
+              m_name = re.search(r"^name:\s*(\S+)\s*$", fm, re.M)
+              m_desc = re.search(r"^description:\s*(.+)$", fm, re.M)
+              if not m_name or m_name.group(1) != name:
+                  errors.append(f"{skill_md}: frontmatter name does not match '{name}'")
+              if not m_desc or len(m_desc.group(1).strip()) < 10:
+                  errors.append(f"{skill_md}: missing or too-short frontmatter description")
+              print(f"OK SKILL: {name}")
+
+          if errors:
+              for e in errors:
+                  print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          EOF
+
+      - name: Validate example JSON files
+        shell: bash
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          examples = sorted(pathlib.Path("skills").glob("*/examples/*.json"))
+          assert examples, "Expected at least one example JSON file"
+          for path in examples:
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"OK JSON: {path}")
+          EOF
+
+      - name: Smoke-test install.py (global & project)
+        shell: bash
+        run: |
+          python install.py --list
+          python install.py --target all --dry-run > /dev/null
+          python install.py --target all --setup-deps --dry-run > /dev/null
+          python install.py --update --dry-run > /dev/null
+          python - <<'EOF'
+          import os, subprocess, sys, tempfile
+          from pathlib import Path
+
+          with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as proj:
+              env = os.environ.copy()
+              env["HOME"] = home
+              env["USERPROFILE"] = home
+
+              subprocess.run([sys.executable, "install.py", "--target", "all"], env=env, check=True)
+              global_skills = list(Path(home).rglob("SKILL.md"))
+              assert len(global_skills) == 78, f"Expected 78 global SKILL.md, got {len(global_skills)}"
+
+              subprocess.run(
+                  [sys.executable, "install.py", "--scope", "project", "--project-dir", proj, "--target", "all"],
+                  env=env,
+                  check=True,
+              )
+              proj_skills = list(Path(proj).rglob("SKILL.md"))
+              assert len(proj_skills) == 66, f"Expected 66 project SKILL.md, got {len(proj_skills)}"
+
+              subprocess.run([sys.executable, "install.py", "--target", "all", "--uninstall"], env=env, check=True)
+              subprocess.run(
+                  [sys.executable, "install.py", "--scope", "project", "--project-dir", proj, "--target", "all", "--uninstall"],
+                  env=env,
+                  check=True,
+              )
+              assert not list(Path(home).rglob("SKILL.md")), "Leftover global skills after uninstall"
+              assert not list(Path(proj).rglob("SKILL.md")), "Leftover project skills after uninstall"
+              print("OK: install.py global/project/uninstall smoke tests passed")
+          EOF
+
+      - name: Check shell scripts (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          bash -n install.sh quick-install.sh
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck install.sh quick-install.sh
+          fi
+
+      - name: Check PowerShell script syntax (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path "quick-install.ps1").Path, [ref]$null, [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.ToString() }
+            exit 1
+          }
+          Write-Host "OK: quick-install.ps1 syntax valid"

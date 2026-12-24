@@ -1,0 +1,28 @@
+name: Feature request / New skill
+description: Suggest an improvement, new platform, or new animation skill
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - New animation skill
+        - Existing skill improvement
+        - New AI platform / installer support
+        - Rendering / audio / aspect ratio enhancement
+        - Documentation / examples
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe your idea
+      description: What problem does it solve and how should it work?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Examples or references (optional)
