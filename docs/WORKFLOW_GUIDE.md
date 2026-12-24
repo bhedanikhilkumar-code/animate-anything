@@ -115,3 +115,24 @@ python3 skills/map-route/scripts/render.py map.json --out map.mp4
 ```
 
 See each skill's `SKILL.md` and `examples/` folder for full JSON options.
+
+---
+
+## 06. Optional Post-Processing (Aspect Ratios, Music, Voiceover & Captions)
+
+Most skills export silent `9:16` (`1080×1920`) MP4s. Use [`tools/postprocess.py`](../tools/postprocess.py) to convert any video for YouTube (`16:9`), Square (`1:1`), or Instagram Feed (`4:5`), mix background music or voiceover, and burn in SRT captions:
+
+```bash
+# Reframe vertical 9:16 video to YouTube 16:9 with blurred background
+python3 tools/postprocess.py graph-demo.mp4 --ratio 16:9 --fit blur --out graph-youtube.mp4
+
+# Mix background music with gentle fade-out
+python3 tools/postprocess.py graph-demo.mp4 --audio music.mp3 --volume 0.3 --fade-out 1.0 --out graph-music.mp4
+
+# Add voiceover + auto-ducked background music + SRT captions
+python3 tools/postprocess.py graph-demo.mp4 \
+  --audio music.mp3 --voiceover voice.mp3 --srt captions.srt \
+  --ratio 4:5 --out graph-final.mp4
+```
+
+*(Also supports `--fit pad --bg-color #111111`, `--fit crop`, custom `--size WxH`, `--check`, and `--dry-run`.)*

@@ -26,7 +26,7 @@ jobs:
 
       - name: Compile-check Python scripts
         shell: bash
-        run: python -m py_compile install.py skills/*/scripts/*.py
+        run: python -m py_compile install.py tools/*.py skills/*/scripts/*.py
 
       - name: Validate SKILL.md frontmatter and cross-platform rules
         shell: bash

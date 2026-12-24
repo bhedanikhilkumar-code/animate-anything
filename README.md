@@ -66,6 +66,7 @@ Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/
 - **[100 More Animations to Make](docs/100-ANIMATION-IDEAS.md)** — Ready-to-paste prompts across all six skills.
 - **[Bonus Prompts](docs/BONUS-PROMPTS.md)** — Photo animations, 3D brand styles, 6 logo reveals, spreadsheet charts, and the 3D fingertip zoom film.
 - **[Troubleshooting](docs/TROUBLESHOOTING.md)** — Common mistakes and quick fixes.
+- **[Post-Processing Helper (`tools/postprocess.py`)](tools/postprocess.py)** — Reframe to `16:9` / `1:1` / `4:5`, mix music or voiceover, and burn in SRT captions.
 - **[AGENTS.md](AGENTS.md)** — Open-standard instructions read automatically by coding agents.
 
 ## How They Work
