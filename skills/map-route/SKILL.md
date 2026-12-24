@@ -9,14 +9,14 @@ license: MIT
 The user names two places ("Times Square to Empire State", "London to Paris", "my hotel in Lisbon to the airport"). You
 find them, get the real route, check a frame, render the video and hand back a silent MP4 (about 4.5 seconds).
 
-`${CLAUDE_SKILL_DIR}` below is this skill's folder (the one this SKILL.md is in). If your environment doesn't fill it in,
-use that folder's path. Save everything in the user's current folder, or the folder they name. This skill needs an
+`<SKILL_DIR>` below is the absolute path to this skill's folder (the directory containing this `SKILL.md` file).
+Replace `<SKILL_DIR>` with that path before running commands. Save everything in the user's current folder, or the folder they name. This skill needs an
 internet connection (map searches, routes and map tiles).
 
 ## 0. Setup check
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" --check
+python3 "<SKILL_DIR>/scripts/render.py" --check
 ```
 
 It takes a few seconds; run it if you're not sure this computer has been set up. `"ready": true` means go. Otherwise run
@@ -33,7 +33,7 @@ Make each place specific enough for a map search: add the city (and the country 
 "Empire State" → "Empire State Building, New York". Then:
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/route.py" "Times Square, New York" "Empire State Building, New York" \
+python3 "<SKILL_DIR>/scripts/route.py" "Times Square, New York" "Empire State Building, New York" \
   --labels "Times Square" "Empire State Building" --out map-<from>-<to>.json
 ```
 
@@ -54,7 +54,7 @@ Places can also be coordinates (`"40.7580,-73.9855"`) or street addresses.
 ## 2. Check the last frame
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" map-<from>-<to>.json --still end --out map-<from>-<to>-check.png
+python3 "<SKILL_DIR>/scripts/render.py" map-<from>-<to>.json --still end --out map-<from>-<to>-check.png
 ```
 
 Look at the image (about 10 seconds to make): both pins and their names on screen, the route clear, the card right
@@ -63,7 +63,7 @@ Look at the image (about 10 seconds to make): both pins and their names on scree
 ## 3. Render the video
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" map-<from>-<to>.json --out map-<from>-<to>.mp4
+python3 "<SKILL_DIR>/scripts/render.py" map-<from>-<to>.json --out map-<from>-<to>.mp4
 ```
 
 About 30-60 seconds: every frame waits for the real map tiles. If a render comes out black or blank, add `--no-gpu`.

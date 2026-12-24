@@ -9,13 +9,13 @@ license: MIT
 The user gives numbers in any shape: `Mar 200K, Apr 650K, Nov 1.5M`, a pasted table, a CSV file, a screenshot, or a
 sentence. You turn them into a small spec, check a frame, render the video and hand back a silent MP4 (about 5 seconds).
 
-`${CLAUDE_SKILL_DIR}` below is this skill's folder (the one this SKILL.md is in). If your environment doesn't fill it in,
-use that folder's path. Save everything in the user's current folder, or the folder they name.
+`<SKILL_DIR>` below is the absolute path to this skill's folder (the directory containing this `SKILL.md` file).
+Replace `<SKILL_DIR>` with that path before running commands. Save everything in the user's current folder, or the folder they name.
 
 ## 0. Setup check
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" --check
+python3 "<SKILL_DIR>/scripts/render.py" --check
 ```
 
 It takes a few seconds; run it if you're not sure this computer has been set up. `"ready": true` means go. Otherwise run
@@ -25,7 +25,7 @@ and `python3 -m pip install imageio-ffmpeg` (only when ffmpeg is missing). If pi
 environment", make a private environment once and use its Python for every command:
 `python3 -m venv ~/.animate-skills && ~/.animate-skills/bin/pip install playwright imageio-ffmpeg`, then
 `~/.animate-skills/bin/python -m playwright install chromium` if needed. On Windows, use `py` instead of `python3`.
-No browser possible here (for example the Claude app's sandbox)? See the end of this file.
+No browser possible here (for example a cloud chat or restricted sandbox)? See the end of this file.
 
 ## 1. Write the spec
 
@@ -71,7 +71,7 @@ Examples: `examples/instagram-followers.json` (bars), `examples/website-visitors
 ## 2. Check the last frame
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" graph-<topic>.json --still end --out graph-<topic>-check.png
+python3 "<SKILL_DIR>/scripts/render.py" graph-<topic>.json --still end --out graph-<topic>-check.png
 ```
 
 Look at the image (2-3 seconds to make): labels readable, nothing overlapping, the numbers exactly the user's. Fix the
@@ -80,7 +80,7 @@ spec and check again if not.
 ## 3. Render the video
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" graph-<topic>.json --out graph-<topic>.mp4
+python3 "<SKILL_DIR>/scripts/render.py" graph-<topic>.json --out graph-<topic>.mp4
 ```
 
 About 10-20 seconds. Delete the check image.
@@ -90,9 +90,9 @@ About 10-20 seconds. Delete the check image.
 Give the user the MP4's path (show it if your environment can display files). It has no sound, ready for music or a
 voiceover. Offer one quick variation (another theme, the square size, a line instead of bars).
 
-## No browser here? (for example the Claude app's sandbox)
+## No browser here? (for example a cloud chat or restricted sandbox)
 
 If the setup check can't get a browser running, write the animation as a page instead:
-`python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" graph-<topic>.json --html graph-<topic>.html`. The page plays the
-chart in any browser (show it as an artifact if you can). Tell the user the MP4 needs Claude Code on a computer, or a
+`python3 "<SKILL_DIR>/scripts/render.py" graph-<topic>.json --html graph-<topic>.html`. The page plays the
+chart in any browser (show it as an artifact if you can). Tell the user rendering the MP4 requires a local agent or terminal with Python 3, Playwright/Chrome, and ffmpeg (e.g., Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot, Claude Code, Codex, or Cursor), or a
 screen recording of the page.

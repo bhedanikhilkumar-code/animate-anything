@@ -1,6 +1,6 @@
 ---
 name: zachdfilms
-description: Turns a what-if question into a 3D animated what-if explainer clip (Seedance 2.5 via the Higgsfield connector, 1080p). Use for /zachdfilms or /ZachDFilms, or any ask for a what-if 3D explainer.
+description: Turns a what-if question into a 3D animated what-if explainer clip (Seedance 2.5 via the Higgsfield MCP server, 1080p). Use for /zachdfilms or /ZachDFilms, or any ask for a what-if 3D explainer.
 license: MIT
 ---
 
@@ -11,17 +11,18 @@ shot, generate it with Seedance 2.5 on Higgsfield at 1080p, put the question on 
 style, and hand back a 5-second vertical MP4 with sound. (Named after the photoreal what-if explainer style it imitates;
 not affiliated with any creator.)
 
-`${CLAUDE_SKILL_DIR}` below is this skill's folder (the one this SKILL.md is in). If your environment doesn't fill it in,
-use that folder's path. Save everything in the user's current folder, or the folder they name. `<slug>` below means a
+`<SKILL_DIR>` below is the absolute path to this skill's folder (the directory containing this `SKILL.md` file).
+Replace `<SKILL_DIR>` with that path before running commands. Save everything in the user's current folder, or the folder they name. `<slug>` below means a
 short name from the question, like `moon-disappeared`.
 
 ## 0. Check you can generate
 
-You need the **Higgsfield connector** (its tools include `generate_video`, `jobs_wait` and `balance`; they may need loading
-first). If it isn't there, stop and tell the user how to add it: in the Claude app or on claude.ai, Settings →
-Connectors → find Higgsfield → Connect; in Claude Code, connectors added on claude.ai appear when you're signed in with
-the same account, or run `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai` and sign in through
-`/mcp`. Offer them the prompt you'd use (step 1) so they can paste it into Higgsfield themselves (Seedance 2.5, 9:16,
+You need the **Higgsfield MCP server** (its tools include `generate_video`, `jobs_wait` and `balance`; they may need loading
+first). If it isn't connected, stop and tell the user how to add it:
+- **Any MCP client** (Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot, Codex, Cursor, Windsurf):
+  add a remote HTTP/Streamable MCP server named `higgsfield` pointing to `https://mcp.higgsfield.ai/mcp` and sign in.
+- **Claude Code:** run `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp` and sign in via `/mcp`
+  (or connect it in Settings → Connectors on claude.ai). Offer them the prompt you'd use (step 1) so they can paste it into Higgsfield themselves (Seedance 2.5, 9:16,
 1080p, 5 s) and come back with the clip for step 4. You also need ffmpeg for step 4 (macOS: `brew install ffmpeg`, or
 `python3 -m pip install imageio-ffmpeg`).
 
@@ -90,7 +91,7 @@ curl -L -o zach-<slug>-raw.mp4 "<result_url>"
 ## 4. Put the question on it
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/finish.py" --clip zach-<slug>-raw.mp4 --title "What if the Moon|disappeared?" --out zach-<slug>.mp4
+python3 "<SKILL_DIR>/scripts/finish.py" --clip zach-<slug>-raw.mp4 --title "What if the Moon|disappeared?" --out zach-<slug>.mp4
 ```
 
 It sets the title (white, the second line yellow, heavy outline, over a soft dark band so it reads on bright shots),
@@ -106,7 +107,7 @@ rewritten prompt and ask before spending credits on a second try. Then give the 
 environment can display files) and the Higgsfield job ID. Delete the check image; keep the raw clip only if they want it
 (it can be downloaded again from the same URL).
 
-## No downloads here? (for example the Claude app's sandbox)
+## No downloads here? (for example a cloud chat or restricted sandbox)
 
 If you can generate but can't download the video into your workspace (no network access), give the user the video link
-and the title text, and tell them the finished version with the title needs Claude Code on a computer.
+and the title text, and tell them adding the title overlay requires a local agent or terminal with Python 3 and ffmpeg (e.g., Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot, Claude Code, Codex, or Cursor).

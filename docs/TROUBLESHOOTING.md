@@ -1,19 +1,22 @@
 # Troubleshooting: If Something Doesn't Work
 
-Common mistakes and quick fixes from [mavgpt.ai/resources/claude-animation-skills](https://mavgpt.ai/resources/claude-animation-skills) and [nilominihan.com/3d](https://nilominihan.com/3d).
+Common mistakes and quick fixes across **Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot, Claude Code, Codex, Cursor, Windsurf, and Gemini CLI** (sourced from [mavgpt.ai/resources/claude-animation-skills](https://mavgpt.ai/resources/claude-animation-skills) and [nilominihan.com/3d](https://nilominihan.com/3d)).
 
 | If this happens | Try this |
 | --- | --- |
-| Claude doesn't know `/graph` or the others | Start a **new session** so it loads the new skills, then type `/` to check they're listed. |
-| Claude doesn't know `/particles`, `/logo-reveal`, or another name from the videos | Those are names for **prompts**, not installed skills. Copy the full prompt from [BONUS-PROMPTS.md](BONUS-PROMPTS.md). |
-| Claude can't find your photo, logo, or spreadsheet | Put the file in the folder Claude Code is working in, then mention its file name in the prompt (e.g., `"use beach.jpg"`). |
+| Your agent doesn't list `/graph` or the others | Verify the skills are installed in the right folder for your tool (`python3 install.py --list`), then start a **new session** or reload your editor. See [PLATFORMS.md](PLATFORMS.md). |
+| Your tool doesn't use slash commands for skills | Ask in plain words: `"Use the graph skill to animate: TikTok 46K, YouTube 69K, Instagram 86K"`. On Codex you can also use `$graph`. |
+| `<SKILL_DIR>` wasn't substituted in a command | Run the script using the actual absolute path to the skill folder (e.g., `~/.agents/skills/graph/scripts/render.py`). |
+| Your agent doesn't know `/particles`, `/logo-reveal`, or another name from the videos | Those are names for **standalone prompts**, not installed skills. Copy the full prompt from [BONUS-PROMPTS.md](BONUS-PROMPTS.md). |
+| The agent can't find your photo, logo, or spreadsheet | Put the file in your current working folder, then mention its file name in the prompt (e.g., `"use beach.jpg"`). |
 | You typed `/ZachDFilms` | Skill names are **lowercase**. Type `/zachdfilms`. |
-| Claude says Python or Chrome is missing | Say yes when Claude offers to install what it needs. If it can't, install Python 3 from [python.org](https://www.python.org) and Google Chrome, then try again. You can also run `python3 skills/graph/scripts/render.py --check`. |
-| You got a page that plays the animation, not an MP4 | You're in the Claude app (web/mobile). For the finished MP4, use **Claude Code** on a computer (the Code tab in the Claude desktop app or `claude` CLI). |
+| Python or Chrome is missing | Run `python3 skills/graph/scripts/render.py --check`. Install Python 3 from [python.org](https://www.python.org) and Google Chrome (or `python3 -m playwright install chromium` and `python3 -m pip install playwright imageio-ffmpeg`). On Windows, use `py` instead of `python3`. |
+| You got an HTML page instead of an MP4 | You're in a cloud chat or restricted sandbox without a browser/ffmpeg. Run the skill in a local agent or terminal with Python 3, Playwright/Chrome, and ffmpeg. |
 | `/map-route` can't find a place | Use the full name and city, like `"Eiffel Tower, Paris"`. It needs internet access. |
-| `/zachdfilms` says Higgsfield isn't connected | Connect it under **Plugins → + Add → Add custom connector** (or Customize → Connectors on some accounts) using `https://mcp.higgsfield.ai/mcp`, sign in, and confirm you have credits. Then start a new session. |
-| You're running low on Higgsfield credits | Each 5-second 1080p shot uses about **80 credits**. Ask `"How many credits will this use?"` first. Or generate the 3D clip in another AI video tool (such as Gemini) instead. |
+| `/zachdfilms` says Higgsfield isn't connected | Add the remote HTTP MCP server `https://mcp.higgsfield.ai/mcp` named `higgsfield` in your tool's MCP config (see [PLATFORMS.md](PLATFORMS.md)), sign in, confirm credits, and restart your session. |
+| You're running low on Higgsfield credits | Each 5-second 1080p shot uses about **80 credits**. Ask `"How many credits will this use?"` first, or generate the 3D clip in another AI video tool (such as Gemini) and run `finish.py`. |
 | The chart shows the wrong numbers | Give every number a label, like `"Mar 200K, Apr 650K"`. |
-| `/breakdown` gets a part wrong | Tell Claude what's wrong (e.g., `"the battery sits under the screen"`) and ask for a new version. |
-| Something fails on Windows | The skills were tested on a Mac. Paste the error into Claude Code and ask it to fix it. |
-| The install message didn't work | Install by hand: download [animate-skills-all.zip](https://github.com/maverickmaltin/claude-animate-skills/releases/latest/download/animate-skills-all.zip), unzip it, move the six folders into `~/.claude/skills` (or `C:\Users\<you>\.claude\skills`), and start a new session. |
+| `/breakdown` gets a part wrong | Tell the agent what's wrong (e.g., `"the battery sits under the screen"`) and ask it to re-render. |
+| A 3D render comes out black | Add `--no-gpu` when running `render.py`. |
+| Something fails on Windows | The skills were originally tested on macOS. Use `py` instead of `python3`, run `py install.py`, and paste any error into your agent to fix. |
+| The automated install didn't work | Run `python3 install.py --target all --dry-run` to inspect paths, or manually copy the 6 folders inside `skills/` into your tool's skills folder from [PLATFORMS.md](PLATFORMS.md). |

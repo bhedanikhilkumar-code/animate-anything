@@ -10,14 +10,14 @@ The user attaches a product photo and/or names a product. You work out what it's
 (sizes in millimetres), check two frames, render it turning, pulling apart and labelling itself, and hand back a silent
 MP4 (about 6 seconds).
 
-`${CLAUDE_SKILL_DIR}` below is this skill's folder (the one this SKILL.md is in). If your environment doesn't fill it in,
-use that folder's path. Save everything in the user's current folder, or the folder they name. The 3D page loads three.js
+`<SKILL_DIR>` below is the absolute path to this skill's folder (the directory containing this `SKILL.md` file).
+Replace `<SKILL_DIR>` with that path before running commands. Save everything in the user's current folder, or the folder they name. The 3D page loads three.js
 from the internet, so it needs a connection.
 
 ## 0. Setup check
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" --check
+python3 "<SKILL_DIR>/scripts/render.py" --check
 ```
 
 It takes a few seconds; run it if you're not sure this computer has been set up. `"ready": true` means go. Otherwise run
@@ -27,7 +27,7 @@ and `python3 -m pip install imageio-ffmpeg` (only when ffmpeg is missing). If pi
 environment", make a private environment once and use its Python for every command:
 `python3 -m venv ~/.animate-skills && ~/.animate-skills/bin/pip install playwright imageio-ffmpeg`, then
 `~/.animate-skills/bin/python -m playwright install chromium` if needed. On Windows, use `py` instead of `python3`.
-No browser possible here (for example the Claude app's sandbox)? See the end of this file.
+No browser possible here (for example a cloud chat or restricted sandbox)? See the end of this file.
 
 ## 1. Work out the product
 
@@ -122,8 +122,8 @@ instead of its level), `apartAt` (seconds; default 1.5), `size`, `duration` (def
 ## 3. Check two frames
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" breakdown-<product>.json --still 0.5 --out breakdown-<product>-check1.png
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" breakdown-<product>.json --still end --out breakdown-<product>-check2.png
+python3 "<SKILL_DIR>/scripts/render.py" breakdown-<product>.json --still 0.5 --out breakdown-<product>-check1.png
+python3 "<SKILL_DIR>/scripts/render.py" breakdown-<product>.json --still end --out breakdown-<product>-check2.png
 ```
 
 `--still` takes seconds, or `end` (add a third at about 3.5 s, when the labels arrive, if parts sit close together). The
@@ -135,7 +135,7 @@ rounds is normal).
 ## 4. Render the video
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" breakdown-<product>.json --out breakdown-<product>.mp4
+python3 "<SKILL_DIR>/scripts/render.py" breakdown-<product>.json --out breakdown-<product>.mp4
 ```
 
 About 10-20 seconds. If a 3D render comes out black, add `--no-gpu`. Delete the check images.
@@ -145,9 +145,9 @@ About 10-20 seconds. If a 3D render comes out black, add `--no-gpu`. Delete the 
 Give the user the MP4's path (show it if your environment can display files). It has no sound. Say in one line that the
 parts are a simplified model of their product, and offer one variation (the light theme, a part renamed).
 
-## No browser here? (for example the Claude app's sandbox)
+## No browser here? (for example a cloud chat or restricted sandbox)
 
 If the setup check can't get a browser running, write the animation as a page instead:
-`python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" breakdown-<product>.json --html breakdown-<product>.html`. The page plays
-in any browser (show it as an artifact if you can). Tell the user the MP4 needs Claude Code on a computer, or a screen
+`python3 "<SKILL_DIR>/scripts/render.py" breakdown-<product>.json --html breakdown-<product>.html`. The page plays
+in any browser (show it as an artifact if you can). Tell the user rendering the MP4 requires a local agent or terminal with Python 3, Playwright/Chrome, and ffmpeg (e.g., Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot, Claude Code, Codex, or Cursor), or a screen
 recording of the page.

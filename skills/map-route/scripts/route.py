@@ -22,7 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-UA = 'animate-skills-map-route/1.0 (a Claude skill; one route per run)'
+UA = 'animate-skills-map-route/1.0 (an Agent Skill; one route per run)'
 IMPERIAL = {'us', 'gb', 'lr', 'mm'}
 
 
