@@ -61,18 +61,21 @@ Start a **new session** and confirm all six appear (lowercase):
 
 ---
 
-## 03. Connect Higgsfield MCP (for `/zachdfilms` only)
+## 03. Connect Higgsfield MCP (One Command — for `/zachdfilms` only)
 
-Add the remote HTTP MCP server:
+The easiest way to configure **Higgsfield MCP** (`https://mcp.higgsfield.ai/mcp`) safely across all your tools (preserves existing servers + makes `.bak` backups):
 
-- **Name:** `higgsfield`
-- **URL:** `https://mcp.higgsfield.ai/mcp`
+```bash
+# macOS / Linux / Git Bash (MCP only)
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --mcp-only --setup-mcp
 
-Platform examples:
+# Or install Skills + Playwright/Chromium/ffmpeg + Higgsfield MCP together:
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --target all --setup-deps --setup-mcp
+```
 
-- **Any MCP client** (Antigravity, OpenCode, Pi, Kiro, Kilo Code, Cursor, Windsurf, Codex): add a remote HTTP/Streamable MCP server pointing to `https://mcp.higgsfield.ai/mcp` and sign in.
-- **VS Code / GitHub Copilot (`.vscode/mcp.json`):** add under `"servers"` with `"type": "http"` and `"url": "https://mcp.higgsfield.ai/mcp"`.
-- **Claude Code:** run `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp` and sign in via `/mcp`.
+*(Windows PowerShell: `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1))) --mcp-only --setup-mcp` — see [PLATFORMS.md](PLATFORMS.md) for every config file written and manual setup.)*
+
+Then reload your tool and sign in once inside it (e.g., `/mcp`, `opencode mcp auth higgsfield`, `codex mcp login higgsfield`, or Plugins → MCP Servers → Authenticate).
 
 > **Tip:** Want to know the cost first? Ask *"How many credits will this use?"* before generating.
 

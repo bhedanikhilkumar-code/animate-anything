@@ -19,7 +19,10 @@ short name from the question, like `moon-disappeared`.
 
 You need the **Higgsfield MCP server** (its tools include `generate_video`, `jobs_wait` and `balance`; they may need loading
 first). If it isn't connected, stop and tell the user how to add it:
-- **Any MCP client** (Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot, Codex, Cursor, Windsurf):
+- **One command (all supported platforms):** run `python3 install.py --mcp-only --setup-mcp` (from `animate-anything`)
+  or `curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --mcp-only --setup-mcp`,
+  then reload the tool and sign in once (OAuth).
+- **Manual MCP setup** (Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot, Codex, Cursor, Windsurf):
   add a remote HTTP/Streamable MCP server named `higgsfield` pointing to `https://mcp.higgsfield.ai/mcp` and sign in.
 - **Claude Code:** run `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp` and sign in via `/mcp`
   (or connect it in Settings → Connectors on claude.ai). Offer them the prompt you'd use (step 1) so they can paste it into Higgsfield themselves (Seedance 2.5, 9:16,

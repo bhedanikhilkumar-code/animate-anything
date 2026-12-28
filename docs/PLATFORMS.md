@@ -80,30 +80,51 @@ Clone https://github.com/bhedanikhilkumar-code/animate-anything and run `python3
 
 ---
 
-## Connecting Higgsfield MCP (for `/zachdfilms` only)
+## Connecting Higgsfield MCP (One Command — for `/zachdfilms` only)
 
-The other **5 skills are 100% free and need no MCP server**. For `/zachdfilms`, add the remote HTTP MCP server:
+The other **5 skills are 100% free and need no MCP server**. For `/zachdfilms`, auto-configure the remote HTTP MCP server (`https://mcp.higgsfield.ai/mcp`) safely across all your tools with **one command** (preserves existing servers, creates a `.bak` backup, skips JSONC files with comments):
 
-* **Name:** `higgsfield`
-* **URL:** `https://mcp.higgsfield.ai/mcp`
+### macOS / Linux / Git Bash
 
-Generic JSON snippet (adapt the outer key to your client's MCP config file):
+```bash
+# Configure MCP only (detected tools)
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --mcp-only --setup-mcp
 
-```json
-{
-  "mcpServers": {
-    "higgsfield": {
-      "url": "https://mcp.higgsfield.ai/mcp"
-    }
-  }
-}
+# Or configure MCP on ALL supported platforms at once
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --mcp-only --setup-mcp --target all
+
+# Full setup (Skills + Playwright/Chromium/ffmpeg + Higgsfield MCP) in ONE command
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --target all --setup-deps --setup-mcp
 ```
 
-Platform notes:
-* **VS Code / GitHub Copilot (`.vscode/mcp.json`):** use `"servers"` instead of `"mcpServers"`, with `"type": "http"`.
-* **Claude Code:** `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp`, then run `/mcp` to sign in.
-* **Antigravity / OpenCode / Kiro / Kilo Code / Cursor / Windsurf / Pi:** add `https://mcp.higgsfield.ai/mcp` as a remote HTTP/Streamable MCP server in your client's MCP settings/config file and sign in.
-* **No Higgsfield account?** Generate the 9:16 5-second clip in another AI video tool (such as Gemini), save it as `zach-<slug>-raw.mp4`, and run `python3 skills/zachdfilms/scripts/finish.py --clip zach-<slug>-raw.mp4 --title "Line 1|Line 2?" --out zach-<slug>.mp4`.
+### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1))) --mcp-only --setup-mcp --target all
+```
+
+### Exact MCP Config Files Written
+
+| Platform | Global Config | Project Config (`--scope project`) | Entry Field |
+| --- | --- | --- | --- |
+| **Antigravity** | `~/.gemini/config/mcp_config.json` | — | `mcpServers.higgsfield.serverUrl` |
+| **OpenCode** | `~/.config/opencode/opencode.json` | `./opencode.json` | `mcp.higgsfield` (`type: "remote"`) |
+| **Pi** | `~/.pi/agent/mcp.json` | `./.pi/mcp.json` | `mcpServers.higgsfield.url` *(needs `pi-mcp-adapter`)* |
+| **Kiro (IDE & CLI)** | `~/.kiro/settings/mcp.json` | `./.kiro/settings/mcp.json` | `mcpServers.higgsfield.url` |
+| **Kilo Code** | `~/.config/kilo/kilo.json` | `./kilo.json` | `mcp.higgsfield` (`type: "remote"`) |
+| **Kilo Code (legacy)** | — | `./.kilocode/mcp.json` | `mcpServers.higgsfield` (`type: "streamable-http"`) |
+| **VS Code / Copilot** | `~/.copilot/mcp-config.json` *(Copilot CLI)* | `./.vscode/mcp.json` *(VS Code)* | `mcpServers` / `servers` (`type: "http"`) |
+| **Claude Code** | `~/.claude.json` | `./.mcp.json` | `mcpServers.higgsfield` (`type: "http"`) |
+| **OpenAI Codex** | `~/.codex/config.toml` | `./.codex/config.toml` | `[mcp_servers.higgsfield]` (`url = ...`) |
+| **Cursor** | `~/.cursor/mcp.json` | `./.cursor/mcp.json` | `mcpServers.higgsfield.url` |
+| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` | — | `mcpServers.higgsfield.serverUrl` |
+| **Gemini CLI** | `~/.gemini/settings.json` | `./.gemini/settings.json` | `mcpServers.higgsfield.httpUrl` |
+
+To remove the entry later: `python3 install.py --remove-mcp --mcp-only --target all`.
+
+> **Final step:** Remote MCP servers use OAuth/account sign-in inside your tool (no passwords or tokens are stored in config files). After running `--setup-mcp`, restart/reload your tool and click **Connect / Authenticate** (or run `/mcp`, `opencode mcp auth higgsfield`, or `codex mcp login higgsfield`).
+>
+> **No Higgsfield account?** Generate the 9:16 5-second clip in another AI video tool (such as Gemini), save it as `zach-<slug>-raw.mp4`, and run `python3 skills/zachdfilms/scripts/finish.py --clip zach-<slug>-raw.mp4 --title "Line 1|Line 2?" --out zach-<slug>.mp4`.
 
 ---
 

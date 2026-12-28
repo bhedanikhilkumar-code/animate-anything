@@ -230,7 +230,7 @@
         <a href="#postprocess">Post-Process</a>
         <a href="https://github.com/bhedanikhilkumar-code/animate-anything" target="_blank" rel="noopener">GitHub</a>
       </nav>
-      <a class="btn btn-sm btn-primary" href="https://github.com/bhedanikhilkumar-code/animate-anything/releases/latest" target="_blank" rel="noopener">Download v1.1.0</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/bhedanikhilkumar-code/animate-anything/releases/latest" target="_blank" rel="noopener">Download v1.2.0</a>
     </div>
   </header>
 
@@ -274,7 +274,11 @@
         </div>
 
         <div class="toggle-row">
-          <label><input type="checkbox" id="setup-deps-toggle"> Also auto-install Playwright, Chromium &amp; ffmpeg (<code>--setup-deps</code>)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+            <label><input type="checkbox" id="setup-deps-toggle"> Install deps (<code>--setup-deps</code>)</label>
+            <label><input type="checkbox" id="setup-mcp-toggle"> Configure Higgsfield MCP (<code>--setup-mcp</code>)</label>
+            <label><input type="checkbox" id="mcp-only-toggle"> MCP only (<code>--mcp-only</code>)</label>
+          </div>
           <span>Want to contribute? See <a href="https://github.com/bhedanikhilkumar-code/animate-anything/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--text);">CONTRIBUTING.md</a></span>
         </div>
       </div>
@@ -822,7 +826,7 @@
   }
 ];
 
-    let state = { os: "unix", target: "detected", setupDeps: false, cat: "All", query: "" };
+    let state = { os: "unix", target: "detected", setupDeps: false, setupMcp: false, mcpOnly: false, cat: "All", query: "" };
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -847,7 +851,9 @@
     function updateInstallCmd() {
       const flags = [];
       if (state.target !== "detected") flags.push("--target " + state.target);
-      if (state.setupDeps) flags.push("--setup-deps");
+      if (state.setupDeps && !state.mcpOnly) flags.push("--setup-deps");
+      if (state.setupMcp || state.mcpOnly) flags.push("--setup-mcp");
+      if (state.mcpOnly) flags.push("--mcp-only");
       const flagStr = flags.join(" ");
       let cmd = "";
       if (state.os === "unix") {
@@ -860,8 +866,9 @@
           cmd = "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1))) " + flagStr;
         }
       } else {
-        cmd = "Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/heads/main.zip, extract it, run `python3 install.py"
-          + (flagStr ? " " + flagStr : "") + "` (or `py install.py` on Windows) to install all six animation skills, and then run `python3 skills/graph/scripts/render.py --check`.";
+        cmd = "Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/heads/main.zip, extract it, and run `python3 install.py"
+          + (flagStr ? " " + flagStr : "") + "` (or `py install.py` on Windows)"
+          + (state.mcpOnly ? " to configure Higgsfield MCP." : " to install all six animation skills, then run `python3 skills/graph/scripts/render.py --check`.");
       }
       document.getElementById("install-cmd").textContent = cmd;
     }
@@ -893,6 +900,22 @@
 
     document.getElementById("setup-deps-toggle").addEventListener("change", e => {
       state.setupDeps = e.target.checked;
+      updateInstallCmd();
+    });
+    document.getElementById("setup-mcp-toggle").addEventListener("change", e => {
+      state.setupMcp = e.target.checked;
+      if (!state.setupMcp && state.mcpOnly) {
+        state.mcpOnly = false;
+        document.getElementById("mcp-only-toggle").checked = false;
+      }
+      updateInstallCmd();
+    });
+    document.getElementById("mcp-only-toggle").addEventListener("change", e => {
+      state.mcpOnly = e.target.checked;
+      if (state.mcpOnly) {
+        state.setupMcp = true;
+        document.getElementById("setup-mcp-toggle").checked = true;
+      }
       updateInstallCmd();
     });
     document.getElementById("copy-install").addEventListener("click", () => {

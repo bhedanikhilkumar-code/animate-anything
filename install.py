@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Universal installer for the 6 animate-anything Agent Skills.
+"""Universal installer for the 6 animate-anything Agent Skills & Higgsfield MCP.
 
 Works on Windows, macOS, and Linux with Python 3 standard library only.
 Supports Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot,
@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,9 +20,13 @@ import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Any
 
 REPO_OWNER = "bhedanikhilkumar-code"
 REPO_NAME = "animate-anything"
+DEFAULT_MCP_NAME = "higgsfield"
+DEFAULT_MCP_URL = "https://mcp.higgsfield.ai/mcp"
+
 REPO_ROOT = Path(__file__).resolve().parent
 SKILLS_SRC = REPO_ROOT / "skills"
 SKILL_NAMES = [
@@ -69,7 +74,7 @@ PLATFORMS: dict[str, tuple[str, str, str, list[str]]] = {
         "Kilo Code",
         ".kilo/skills",
         ".kilo/skills",
-        [".kilo"],
+        [".kilo", ".config/kilo"],
     ),
     "kilocode": (
         "Kilo Code (legacy path)",
@@ -129,6 +134,211 @@ DETECT_COMMANDS = {
     "gemini": ["gemini"],
 }
 
+# MCP configuration specs per platform and scope.
+# Format: (relative_path, fmt, container_key, entry_style, alt_jsonc_rel, note)
+# fmt: "json" or "toml"
+# entry_style:
+#   "serverUrl"       -> {"serverUrl": url}
+#   "url"             -> {"url": url}
+#   "httpUrl"         -> {"httpUrl": url}
+#   "type_http"       -> {"type": "http", "url": url}
+#   "type_remote"     -> {"type": "remote", "url": url}
+#   "type_streamable" -> {"type": "streamable-http", "url": url}
+MCP_CONFIGS: dict[str, dict[str, tuple[str, str, str, str, str | None, str | None]]] = {
+    "antigravity": {
+        "global": (
+            ".gemini/config/mcp_config.json",
+            "json",
+            "mcpServers",
+            "serverUrl",
+            None,
+            "Open Plugins → MCP Servers → Authenticate next to 'higgsfield'.",
+        ),
+    },
+    "opencode": {
+        "global": (
+            ".config/opencode/opencode.json",
+            "json",
+            "mcp",
+            "type_remote",
+            ".config/opencode/opencode.jsonc",
+            "Run `opencode mcp auth higgsfield` (or authenticate inside OpenCode).",
+        ),
+        "project": (
+            "opencode.json",
+            "json",
+            "mcp",
+            "type_remote",
+            "opencode.jsonc",
+            "Run `opencode mcp auth higgsfield` (or authenticate inside OpenCode).",
+        ),
+    },
+    "pi": {
+        "global": (
+            ".pi/agent/mcp.json",
+            "json",
+            "mcpServers",
+            "url",
+            None,
+            "Requires an MCP adapter extension (e.g. pi-mcp-adapter) to load mcp.json.",
+        ),
+        "project": (
+            ".pi/mcp.json",
+            "json",
+            "mcpServers",
+            "url",
+            None,
+            "Requires an MCP adapter extension (e.g. pi-mcp-adapter) to load mcp.json.",
+        ),
+    },
+    "kiro": {
+        "global": (
+            ".kiro/settings/mcp.json",
+            "json",
+            "mcpServers",
+            "url",
+            None,
+            "Reload Kiro and sign in to Higgsfield when prompted.",
+        ),
+        "project": (
+            ".kiro/settings/mcp.json",
+            "json",
+            "mcpServers",
+            "url",
+            None,
+            "Reload Kiro and sign in to Higgsfield when prompted.",
+        ),
+    },
+    "kilo": {
+        "global": (
+            ".config/kilo/kilo.json",
+            "json",
+            "mcp",
+            "type_remote",
+            ".config/kilo/kilo.jsonc",
+            "Open Settings → MCP Servers in Kilo Code to connect/authenticate.",
+        ),
+        "project": (
+            "kilo.json",
+            "json",
+            "mcp",
+            "type_remote",
+            "kilo.jsonc",
+            "Open Settings → MCP Servers in Kilo Code to connect/authenticate.",
+        ),
+    },
+    "kilocode": {
+        "project": (
+            ".kilocode/mcp.json",
+            "json",
+            "mcpServers",
+            "type_streamable",
+            None,
+            "Reload VS Code window and check Agent Behaviour → MCP Servers.",
+        ),
+    },
+    "copilot": {
+        "global": (
+            ".copilot/mcp-config.json",
+            "json",
+            "mcpServers",
+            "type_http",
+            None,
+            "Copilot CLI global config. For VS Code workspace use `--scope project`.",
+        ),
+        "project": (
+            ".vscode/mcp.json",
+            "json",
+            "servers",
+            "type_http",
+            None,
+            "VS Code workspace MCP config. Run 'MCP: List Servers' to start & sign in.",
+        ),
+    },
+    "claude": {
+        "global": (
+            ".claude.json",
+            "json",
+            "mcpServers",
+            "type_http",
+            None,
+            "Start Claude Code and run `/mcp` to authenticate Higgsfield.",
+        ),
+        "project": (
+            ".mcp.json",
+            "json",
+            "mcpServers",
+            "type_http",
+            None,
+            "Start Claude Code and run `/mcp` to authenticate Higgsfield.",
+        ),
+    },
+    "codex": {
+        "global": (
+            ".codex/config.toml",
+            "toml",
+            "mcp_servers",
+            "url",
+            None,
+            "Run `codex mcp login higgsfield` (or authenticate inside Codex).",
+        ),
+        "project": (
+            ".codex/config.toml",
+            "toml",
+            "mcp_servers",
+            "url",
+            None,
+            "Run `codex mcp login higgsfield` (or authenticate inside Codex).",
+        ),
+    },
+    "cursor": {
+        "global": (
+            ".cursor/mcp.json",
+            "json",
+            "mcpServers",
+            "url",
+            None,
+            "Open Cursor Settings → MCP and click Connect/Authenticate.",
+        ),
+        "project": (
+            ".cursor/mcp.json",
+            "json",
+            "mcpServers",
+            "url",
+            None,
+            "Open Cursor Settings → MCP and click Connect/Authenticate.",
+        ),
+    },
+    "windsurf": {
+        "global": (
+            ".codeium/windsurf/mcp_config.json",
+            "json",
+            "mcpServers",
+            "serverUrl",
+            None,
+            "Open Windsurf MCP settings to refresh & authenticate.",
+        ),
+    },
+    "gemini": {
+        "global": (
+            ".gemini/settings.json",
+            "json",
+            "mcpServers",
+            "httpUrl",
+            None,
+            "Run `/mcp` in Gemini CLI to verify & authenticate.",
+        ),
+        "project": (
+            ".gemini/settings.json",
+            "json",
+            "mcpServers",
+            "httpUrl",
+            None,
+            "Run `/mcp` in Gemini CLI to verify & authenticate.",
+        ),
+    },
+}
+
 
 def detect_platforms(home: Path) -> list[str]:
     found = ["agents"]  # Always include the cross-platform standard directory
@@ -143,9 +353,7 @@ def detect_platforms(home: Path) -> list[str]:
     return found
 
 
-def resolve_targets(
-    raw_targets: list[str], scope: str, home: Path, project_dir: Path
-) -> list[tuple[Path, list[str]]]:
+def expand_target_keys(raw_targets: list[str], home: Path) -> list[str]:
     selected: list[str] = []
     for item in raw_targets:
         for part in item.split(","):
@@ -163,10 +371,15 @@ def resolve_targets(
             else:
                 valid = ", ".join(sorted(list(PLATFORMS.keys()) + ["vscode", "detected", "all"]))
                 raise SystemExit(f"Unknown target '{name}'. Valid targets: {valid}")
+    return list(dict.fromkeys(selected))
 
+
+def resolve_targets(
+    raw_targets: list[str], scope: str, home: Path, project_dir: Path
+) -> list[tuple[Path, list[str]]]:
     dest_map: dict[Path, list[str]] = {}
     base = home if scope == "global" else project_dir
-    for key in dict.fromkeys(selected):
+    for key in expand_target_keys(raw_targets, home):
         label, global_rel, project_rel, _ = PLATFORMS[key]
         rel = global_rel if scope == "global" else project_rel
         dest = (base / rel).resolve()
@@ -208,11 +421,220 @@ def remove_skill(dst: Path, dry_run: bool) -> None:
     print(f"    [removed] {dst}")
 
 
+def _build_mcp_entry(entry_style: str, url: str) -> dict[str, Any]:
+    if entry_style == "serverUrl":
+        return {"serverUrl": url}
+    if entry_style == "httpUrl":
+        return {"httpUrl": url}
+    if entry_style == "type_http":
+        return {"type": "http", "url": url}
+    if entry_style == "type_remote":
+        return {"type": "remote", "url": url}
+    if entry_style == "type_streamable":
+        return {"type": "streamable-http", "url": url}
+    return {"url": url}
+
+
+def _backup_once(path: Path) -> Path | None:
+    if not path.is_file():
+        return None
+    bak = path.with_suffix(path.suffix + ".bak")
+    if not bak.exists():
+        shutil.copy2(path, bak)
+        return bak
+    return None
+
+
+def _upsert_json_mcp(
+    path: Path,
+    container_key: str,
+    server_name: str,
+    entry: dict[str, Any],
+    dry_run: bool,
+    remove: bool = False,
+) -> str:
+    data: dict[str, Any] = {}
+    if path.is_file():
+        raw = path.read_text(encoding="utf-8")
+        if raw.strip():
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                snippet = json.dumps({container_key: {server_name: entry}}, indent=2)
+                return (
+                    f"skipped (invalid JSON or JSONC comments: {exc}). "
+                    f"Add manually:\n{snippet}"
+                )
+            if not isinstance(parsed, dict):
+                return "skipped (existing JSON root is not an object)"
+            data = parsed
+
+    if remove:
+        container = data.get(container_key)
+        if not isinstance(container, dict) or server_name not in container:
+            return "not present"
+        if dry_run:
+            return f"would remove '{server_name}' from {container_key}"
+        _backup_once(path)
+        del container[server_name]
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        return f"removed '{server_name}'"
+
+    existing_container = data.get(container_key)
+    if existing_container is None:
+        container = {}
+        data[container_key] = container
+    elif isinstance(existing_container, dict):
+        container = existing_container
+    else:
+        return f"skipped (existing '{container_key}' field is not an object)"
+
+    if container.get(server_name) == entry:
+        return "already configured"
+
+    if dry_run:
+        return f"would set {container_key}.{server_name} = {json.dumps(entry)}"
+
+    _backup_once(path)
+    container[server_name] = entry
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return "configured"
+
+
+def _upsert_toml_mcp(
+    path: Path,
+    server_name: str,
+    url: str,
+    dry_run: bool,
+    remove: bool = False,
+) -> str:
+    section_header = f"[mcp_servers.{server_name}]"
+    escaped_url = json.dumps(url)  # safely escapes quotes/backslashes for TOML basic string
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+
+    # Match the target table header through the line before the next [table] header
+    pattern = re.compile(
+        rf"(?ms)^\[mcp_servers\.{re.escape(server_name)}\][ \t]*\r?\n(.*?)(?=^\[|\Z)"
+    )
+    match = pattern.search(text)
+
+    if remove:
+        if not match:
+            return "not present"
+        if dry_run:
+            return f"would remove {section_header}"
+        _backup_once(path)
+        new_text = (text[: match.start()] + text[match.end() :]).rstrip()
+        if new_text:
+            new_text += "\n"
+        path.write_text(new_text, encoding="utf-8")
+        return f"removed '{server_name}'"
+
+    desired_block = f"{section_header}\nurl = {escaped_url}\n"
+    if match:
+        body = match.group(1)
+        url_re = re.compile(r"(?m)^url\s*=\s*.*$")
+        if url_re.search(body):
+            new_body = url_re.sub(f"url = {escaped_url}", body, count=1)
+        else:
+            new_body = f"url = {escaped_url}\n" + body
+        if new_body == body:
+            return "already configured"
+        new_text = text[: match.start(1)] + new_body + text[match.end(1) :]
+    else:
+        sep = "" if (not text or text.endswith("\n\n")) else ("\n" if text.endswith("\n") else "\n\n")
+        new_text = f"{text}{sep}{desired_block}"
+
+    if dry_run:
+        return f"would write {section_header} with url = {escaped_url}"
+
+    _backup_once(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(new_text, encoding="utf-8")
+    return "configured"
+
+
+def configure_mcp(
+    raw_targets: list[str],
+    scope: str,
+    home: Path,
+    project_dir: Path,
+    server_name: str,
+    url: str,
+    dry_run: bool,
+    remove: bool = False,
+) -> int:
+    action = "Removing" if remove else "Configuring"
+    print(f"\n{action} '{server_name}' MCP server ({url}, scope={scope}):")
+    base = home if scope == "global" else project_dir
+    seen_paths: set[Path] = set()
+    had_warning = False
+    configured_count = 0
+
+    for key in expand_target_keys(raw_targets, home):
+        if key == "agents":
+            continue
+        spec_map = MCP_CONFIGS.get(key, {})
+        spec = spec_map.get(scope)
+        label = PLATFORMS[key][0]
+        if not spec:
+            print(f"  - {label}: no {scope}-scoped MCP config file (skip)")
+            continue
+        rel, fmt, container_key, entry_style, alt_jsonc_rel, note = spec
+        path = (base / rel).resolve()
+        if path in seen_paths:
+            continue
+        seen_paths.add(path)
+
+        if alt_jsonc_rel and not path.is_file():
+            alt_path = (base / alt_jsonc_rel).resolve()
+            if alt_path.is_file():
+                snippet = json.dumps(
+                    {container_key: {server_name: _build_mcp_entry(entry_style, url)}}, indent=2
+                )
+                print(
+                    f"  ! {label}: detected {alt_path} (JSONC). Leaving untouched to preserve "
+                    f"comments. Add manually:\n{snippet}"
+                )
+                had_warning = True
+                continue
+
+        if fmt == "toml":
+            status = _upsert_toml_mcp(path, server_name, url, dry_run=dry_run, remove=remove)
+        else:
+            entry = _build_mcp_entry(entry_style, url)
+            status = _upsert_json_mcp(
+                path, container_key, server_name, entry, dry_run=dry_run, remove=remove
+            )
+
+        prefix = "!" if status.startswith("skipped") else "✓"
+        print(f"  {prefix} {label}: {path} -> {status}")
+        if status.startswith("skipped"):
+            had_warning = True
+        else:
+            configured_count += 1
+            if note and not remove and status in ("configured", "already configured"):
+                print(f"      Next: {note}")
+
+    if not remove and configured_count > 0:
+        print(
+            "\nNote: Remote MCP servers use OAuth/account sign-in inside your tool "
+            "(no secrets are stored in config files)."
+        )
+    if had_warning:
+        print("Some MCP configs were skipped cleanly — see messages above.")
+    return 0
+
+
 def print_table() -> None:
-    print(f"{'Target':<12} {'Platform':<36} {'Global':<26} {'Project'}")
-    print("-" * 96)
-    for key, (label, g_rel, p_rel, _) in PLATFORMS.items():
-        print(f"{key:<12} {label:<36} ~/{g_rel:<24} ./{p_rel}")
+    print(f"{'Target':<11} {'Global Skills':<26} {'Project Skills':<18} {'MCP Config (global / project)'}")
+    print("-" * 112)
+    for key, (_, g_rel, p_rel, _) in PLATFORMS.items():
+        m = MCP_CONFIGS.get(key, {})
+        mg = f"~/{m['global'][0]}" if "global" in m else "—"
+        mp = f"./{m['project'][0]}" if "project" in m else "—"
+        print(f"{key:<11} ~/{g_rel:<24} ./{p_rel:<16} {mg} | {mp}")
 
 
 def _venv_python(venv_dir: Path) -> Path:
@@ -231,7 +653,13 @@ def _run_dep_check(python_exe: str, check_script: Path) -> dict:
     try:
         return json.loads(raw)
     except json.JSONDecodeError:
-        return {"ready": False, "playwright": False, "browser": None, "ffmpeg": None, "error": proc.stderr.strip() or raw}
+        return {
+            "ready": False,
+            "playwright": False,
+            "browser": None,
+            "ffmpeg": None,
+            "error": proc.stderr.strip() or raw,
+        }
 
 
 def setup_dependencies(dry_run: bool) -> int:
@@ -322,6 +750,14 @@ def update_from_github(args: argparse.Namespace) -> int:
         forward.extend(["--project-dir", str(args.project_dir.resolve())])
     if args.setup_deps:
         forward.append("--setup-deps")
+    if args.setup_mcp:
+        forward.append("--setup-mcp")
+    if args.mcp_only:
+        forward.append("--mcp-only")
+    if args.remove_mcp:
+        forward.append("--remove-mcp")
+    if args.mcp_url != DEFAULT_MCP_URL:
+        forward.extend(["--mcp-url", args.mcp_url])
 
     with tempfile.TemporaryDirectory(prefix="animate-anything-update-") as tmp:
         tmp_path = Path(tmp)
@@ -338,7 +774,10 @@ def update_from_github(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Install, update, or configure dependencies for the 6 animate-anything Agent Skills."
+        description=(
+            "Install, update, configure dependencies, and set up Higgsfield MCP "
+            "for the 6 animate-anything Agent Skills."
+        )
     )
     parser.add_argument(
         "-t",
@@ -375,6 +814,29 @@ def main() -> int:
         help="Check and install Playwright, Chromium (if needed), and imageio-ffmpeg.",
     )
     parser.add_argument(
+        "--setup-mcp",
+        action="store_true",
+        help=(
+            "Auto-configure the Higgsfield remote MCP server (for /zachdfilms) in each "
+            "selected platform's config file safely (preserves existing servers + creates .bak)."
+        ),
+    )
+    parser.add_argument(
+        "--mcp-only",
+        action="store_true",
+        help="Only configure (or remove) MCP without installing/removing skill folders.",
+    )
+    parser.add_argument(
+        "--remove-mcp",
+        action="store_true",
+        help="Remove the Higgsfield MCP entry from the selected platform config file(s).",
+    )
+    parser.add_argument(
+        "--mcp-url",
+        default=DEFAULT_MCP_URL,
+        help=f"Custom MCP endpoint URL (default: {DEFAULT_MCP_URL}).",
+    )
+    parser.add_argument(
         "--update",
         action="store_true",
         help="Download the latest version from GitHub and reinstall (no git required).",
@@ -392,7 +854,7 @@ def main() -> int:
     parser.add_argument(
         "--list",
         action="store_true",
-        help="List all supported platforms and their skill directories.",
+        help="List all supported platforms, skill directories, and MCP config paths.",
     )
     args = parser.parse_args()
 
@@ -403,39 +865,61 @@ def main() -> int:
     if args.update:
         return update_from_github(args)
 
-    if not SKILLS_SRC.is_dir():
-        raise SystemExit(f"Skills directory not found: {SKILLS_SRC}")
-
     raw_targets = args.target if args.target else ["detected"]
     home = Path.home()
     project_dir = args.project_dir.resolve()
-    targets = resolve_targets(raw_targets, args.scope, home, project_dir)
 
-    mode = "Uninstalling" if args.uninstall else "Installing"
-    print(f"{mode} 6 animate-anything skills (scope={args.scope}):")
-    for dest, labels in targets:
-        print(f"\n  Target: {dest}")
-        print(f"  For:    {', '.join(labels)}")
-        for name in SKILL_NAMES:
-            src = SKILLS_SRC / name
-            if not src.is_dir():
-                raise SystemExit(f"Missing skill folder: {src}")
-            dst = dest / name
-            if args.uninstall:
-                remove_skill(dst, args.dry_run)
-            else:
-                install_skill(src, dst, args.symlink, args.dry_run)
+    if not args.mcp_only:
+        if not SKILLS_SRC.is_dir():
+            raise SystemExit(f"Skills directory not found: {SKILLS_SRC}")
+        targets = resolve_targets(raw_targets, args.scope, home, project_dir)
+        mode = "Uninstalling" if args.uninstall else "Installing"
+        print(f"{mode} 6 animate-anything skills (scope={args.scope}):")
+        for dest, labels in targets:
+            print(f"\n  Target: {dest}")
+            print(f"  For:    {', '.join(labels)}")
+            for name in SKILL_NAMES:
+                src = SKILLS_SRC / name
+                if not src.is_dir():
+                    raise SystemExit(f"Missing skill folder: {src}")
+                dst = dest / name
+                if args.uninstall:
+                    remove_skill(dst, args.dry_run)
+                else:
+                    install_skill(src, dst, args.symlink, args.dry_run)
 
     dep_status = 0
-    if args.setup_deps and not args.uninstall:
+    if args.setup_deps and not args.uninstall and not args.mcp_only:
         dep_status = setup_dependencies(args.dry_run)
 
-    print("\nDone! Start a new session (or reload your editor/agent) to load the skills.")
-    if not args.uninstall and not args.setup_deps:
+    if args.remove_mcp:
+        configure_mcp(
+            raw_targets,
+            args.scope,
+            home,
+            project_dir,
+            DEFAULT_MCP_NAME,
+            args.mcp_url,
+            dry_run=args.dry_run,
+            remove=True,
+        )
+    elif args.setup_mcp or (args.mcp_only and not args.uninstall):
+        configure_mcp(
+            raw_targets,
+            args.scope,
+            home,
+            project_dir,
+            DEFAULT_MCP_NAME,
+            args.mcp_url,
+            dry_run=args.dry_run,
+            remove=False,
+        )
+
+    print("\nDone! Start a new session (or reload your editor/agent) to load changes.")
+    if not args.uninstall and not args.mcp_only and not args.setup_deps:
         print(
-            "Tip: Check rendering dependencies anytime with:\n"
-            "  python3 ~/.agents/skills/graph/scripts/render.py --check\n"
-            "Or install missing Playwright/Chromium/ffmpeg automatically with --setup-deps."
+            "Tip: Check rendering dependencies with `python3 ~/.agents/skills/graph/scripts/render.py --check`\n"
+            "     or add `--setup-deps` (Playwright/Chromium/ffmpeg) and `--setup-mcp` (Higgsfield MCP)."
         )
     return dep_status
 

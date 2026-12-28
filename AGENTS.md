@@ -36,6 +36,9 @@ python3 install.py --target all
 
 # Install into a specific project workspace (e.g., .agents/skills/, .github/skills/, .kiro/skills/, etc.)
 python3 install.py --scope project --project-dir /path/to/repo --target all
+
+# One-command Higgsfield MCP setup (only needed for /zachdfilms)
+python3 install.py --mcp-only --setup-mcp --target all
 ```
 
 See [docs/PLATFORMS.md](docs/PLATFORMS.md) for the exact folder path and MCP setup for every supported tool.

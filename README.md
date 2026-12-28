@@ -58,7 +58,14 @@ Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/
 2. Type a lowercase command like `/graph Mar 200K, Apr 650K, Nov 1.5M` — or ask in plain words: *"Use the graph skill to animate: TikTok 46K, YouTube 69K, Instagram 86K"*.
 3. The first time you make a video, your agent checks Python 3 and offers to install Playwright (records the animation in a headless browser) and `ffmpeg` (encodes the MP4).
 
-> **Specific tool?** Pass `--target antigravity,opencode,pi,kiro,kilo,copilot,claude,codex,cursor,windsurf,gemini` to pick exact tools. Add `--setup-deps` to also auto-install Playwright, Chromium, and `ffmpeg` in one step (or `--update` later to pull the latest version). See [docs/PLATFORMS.md](docs/PLATFORMS.md) for every folder path and MCP setup.
+> **Specific tool / Deps / MCP in one command?**
+> - Pick exact tools: `--target antigravity,opencode,pi,kiro,kilo,copilot,claude,codex,cursor,windsurf,gemini`
+> - Auto-install Playwright, Chromium & `ffmpeg`: add `--setup-deps`
+> - Auto-configure **Higgsfield MCP** (for `/zachdfilms` only): add `--setup-mcp` — or run MCP setup alone:
+>   `curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --mcp-only --setup-mcp --target all`
+> - Update later (no Git needed): `python3 install.py --update --target all`
+>
+> See [docs/PLATFORMS.md](docs/PLATFORMS.md) for every folder path and MCP config.
 
 ## Full Guides & Documentation
 
