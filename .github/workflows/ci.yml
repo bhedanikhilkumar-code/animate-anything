@@ -124,17 +124,17 @@ jobs:
               assert not list(p.rglob("SKILL.md"))
 
               # MCP setup, merge preservation, idempotency & removal
-              (h / ".gemini/config").mkdir(parents=True)
+              (h / ".gemini/config").mkdir(parents=True, exist_ok=True)
               (h / ".gemini/config/mcp_config.json").write_text(
                   json.dumps({"mcpServers": {"keepme": {"serverUrl": "https://keep.example/mcp"}}}),
                   encoding="utf-8",
               )
-              (h / ".codex").mkdir(parents=True)
+              (h / ".codex").mkdir(parents=True, exist_ok=True)
               (h / ".codex/config.toml").write_text(
                   'model = "gpt-5"\n\n[mcp_servers.other]\nurl = "https://other.example/mcp"\n',
                   encoding="utf-8",
               )
-              (h / ".config/opencode").mkdir(parents=True)
+              (h / ".config/opencode").mkdir(parents=True, exist_ok=True)
               jsonc_orig = '// comment\n{"mcp": {}}\n'
               (h / ".config/opencode/opencode.jsonc").write_text(jsonc_orig, encoding="utf-8")
 
