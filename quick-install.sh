@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# One-command installer for animate-anything (macOS / Linux / Git Bash).
+# One-command FULL installer for animate-anything (macOS / Linux / Git Bash).
+# By default installs: 6 Skills + Playwright/Chromium/ffmpeg + local animate-anything MCP + Higgsfield MCP.
+#
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --target all
+#   curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --skills-only
 
 REPO_OWNER="bhedanikhilkumar-code"
 REPO_NAME="animate-anything"
@@ -41,4 +44,18 @@ if [[ ! -f "${EXTRACTED_DIR}/install.py" ]]; then
   exit 1
 fi
 
-python3 "${EXTRACTED_DIR}/install.py" "$@"
+# Default to --full unless the caller explicitly picked a mode flag
+HAS_MODE=0
+for arg in "$@"; do
+  case "$arg" in
+    --skills-only|--mcp-only|--uninstall|--remove-mcp|--list|--update|--full)
+      HAS_MODE=1
+      ;;
+  esac
+done
+
+if [[ "${HAS_MODE}" -eq 0 ]]; then
+  python3 "${EXTRACTED_DIR}/install.py" --full "$@"
+else
+  python3 "${EXTRACTED_DIR}/install.py" "$@"
+fi

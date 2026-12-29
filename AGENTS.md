@@ -28,17 +28,21 @@ This repository ships **6 cross-platform Agent Skills** that follow the open [`a
 ## Installing across platforms
 
 ```bash
-# Auto-detect installed agents + universal ~/.agents/skills/
-python3 install.py
+# Full setup (6 skills + Playwright/Chromium/ffmpeg + local & Higgsfield MCP)
+python3 install.py --full
+
+# MCP only (local animate-anything MCP server + Higgsfield MCP)
+python3 install.py --mcp-only --setup-mcp
 
 # Install into every supported platform globally
-python3 install.py --target all
+python3 install.py --full --target all
 
-# Install into a specific project workspace (e.g., .agents/skills/, .github/skills/, .kiro/skills/, etc.)
-python3 install.py --scope project --project-dir /path/to/repo --target all
-
-# One-command Higgsfield MCP setup (only needed for /zachdfilms)
-python3 install.py --mcp-only --setup-mcp --target all
+# Install into a specific project workspace
+python3 install.py --scope project --project-dir /path/to/repo --full --target all
 ```
+
+## Local MCP server
+
+This repository also ships a zero-dependency stdio MCP server at `mcp_server.py` (deployed to `~/.animate-anything/mcp_server.py` by `install.py --setup-mcp` / `--full`), exposing 7 tools: `list_skills`, `get_skill_guide`, `check_environment`, `render_animation`, `plan_map_route`, `postprocess_video`, and `finish_zachdfilms`.
 
 See [docs/PLATFORMS.md](docs/PLATFORMS.md) for the exact folder path and MCP setup for every supported tool.

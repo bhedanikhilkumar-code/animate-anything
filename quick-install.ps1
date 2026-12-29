@@ -1,7 +1,9 @@
-# One-command installer for animate-anything (Windows PowerShell).
+# One-command FULL installer for animate-anything (Windows PowerShell).
+# By default installs: 6 Skills + Playwright/Chromium/ffmpeg + local animate-anything MCP + Higgsfield MCP.
+#
 # Usage:
 #   irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1 | iex
-# To pass flags (e.g. --target all):
+# With options:
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1))) --target all
 
 $ErrorActionPreference = "Stop"
@@ -40,7 +42,20 @@ try {
         throw "Expected install.py not found in downloaded archive."
     }
 
-    & $PythonCmd $Installer @args
+    $ModeFlags = @("--skills-only", "--mcp-only", "--uninstall", "--remove-mcp", "--list", "--update", "--full")
+    $HasMode = $false
+    foreach ($a in $args) {
+        if ($ModeFlags -contains $a) {
+            $HasMode = $true
+            break
+        }
+    }
+
+    if ($HasMode) {
+        & $PythonCmd $Installer @args
+    } else {
+        & $PythonCmd $Installer --full @args
+    }
 } finally {
     if (Test-Path $TempDir) {
         Remove-Item -Recurse -Force $TempDir

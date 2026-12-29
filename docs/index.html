@@ -230,21 +230,21 @@
         <a href="#postprocess">Post-Process</a>
         <a href="https://github.com/bhedanikhilkumar-code/animate-anything" target="_blank" rel="noopener">GitHub</a>
       </nav>
-      <a class="btn btn-sm btn-primary" href="https://github.com/bhedanikhilkumar-code/animate-anything/releases/latest" target="_blank" rel="noopener">Download v1.2.0</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/bhedanikhilkumar-code/animate-anything/releases/latest" target="_blank" rel="noopener">Download v2.0.0</a>
     </div>
   </header>
 
   <main id="top" class="container">
     <section class="hero">
       <div class="pill-row">
-        <span class="pill green">Universal agentskills.io</span>
+        <span class="pill green">Skills + Built-in MCP Server</span>
         <span class="pill">6 Animated Video Skills</span>
         <span class="pill">12+ AI Platforms</span>
         <span class="pill">MIT License</span>
       </div>
       <h1><span class="grad">6 Universal AI Agent Skills</span> to Animate Anything</h1>
       <p class="subtitle">
-        One command turns <strong>Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code, GitHub Copilot, Claude Code, Codex, Cursor, Windsurf,</strong> and <strong>Gemini CLI</strong> into a 1080×1920 MP4 animation studio.
+        One command installs all 6 skills, rendering deps, the local <strong>animate-anything MCP server</strong>, and <strong>Higgsfield MCP</strong> across <strong>Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code, GitHub Copilot, Claude Code, Codex, Cursor, Windsurf,</strong> and <strong>Gemini CLI</strong>.
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#quickstart">One-Command Setup</a>
@@ -255,8 +255,8 @@
 
     <section id="quickstart">
       <div class="sec-head">
-        <h2>Quick Start (No Git Required)</h2>
-        <p>Pick your OS and AI tool, then copy and run a single command.</p>
+        <h2>Quick Start (One Command — Zero Flags)</h2>
+        <p>By default installs <strong>Skills + Playwright/ffmpeg + Local MCP Server + Higgsfield MCP</strong>. No Git needed.</p>
       </div>
       <div class="panel">
         <div class="tabs" id="os-tabs">
@@ -275,9 +275,8 @@
 
         <div class="toggle-row">
           <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
-            <label><input type="checkbox" id="setup-deps-toggle"> Install deps (<code>--setup-deps</code>)</label>
-            <label><input type="checkbox" id="setup-mcp-toggle"> Configure Higgsfield MCP (<code>--setup-mcp</code>)</label>
-            <label><input type="checkbox" id="mcp-only-toggle"> MCP only (<code>--mcp-only</code>)</label>
+            <label><input type="checkbox" id="mcp-only-toggle"> MCP only (<code>quick-mcp</code>)</label>
+            <label><input type="checkbox" id="skills-only-toggle"> Skills only (<code>--skills-only</code>)</label>
           </div>
           <span>Want to contribute? See <a href="https://github.com/bhedanikhilkumar-code/animate-anything/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--text);">CONTRIBUTING.md</a></span>
         </div>
@@ -826,7 +825,7 @@
   }
 ];
 
-    let state = { os: "unix", target: "detected", setupDeps: false, setupMcp: false, mcpOnly: false, cat: "All", query: "" };
+    let state = { os: "unix", target: "detected", mcpOnly: false, skillsOnly: false, cat: "All", query: "" };
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -851,24 +850,23 @@
     function updateInstallCmd() {
       const flags = [];
       if (state.target !== "detected") flags.push("--target " + state.target);
-      if (state.setupDeps && !state.mcpOnly) flags.push("--setup-deps");
-      if (state.setupMcp || state.mcpOnly) flags.push("--setup-mcp");
-      if (state.mcpOnly) flags.push("--mcp-only");
+      if (state.skillsOnly && !state.mcpOnly) flags.push("--skills-only");
       const flagStr = flags.join(" ");
+      const scriptBase = state.mcpOnly ? "quick-mcp" : "quick-install";
       let cmd = "";
       if (state.os === "unix") {
-        cmd = "curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash"
+        cmd = `curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/${scriptBase}.sh | bash`
           + (flagStr ? " -s -- " + flagStr : "");
       } else if (state.os === "win") {
         if (!flagStr) {
-          cmd = "irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1 | iex";
+          cmd = `irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/${scriptBase}.ps1 | iex`;
         } else {
-          cmd = "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1))) " + flagStr;
+          cmd = `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/${scriptBase}.ps1))) ${flagStr}`;
         }
       } else {
-        cmd = "Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/heads/main.zip, extract it, and run `python3 install.py"
-          + (flagStr ? " " + flagStr : "") + "` (or `py install.py` on Windows)"
-          + (state.mcpOnly ? " to configure Higgsfield MCP." : " to install all six animation skills, then run `python3 skills/graph/scripts/render.py --check`.");
+        const pyMode = state.mcpOnly ? "--mcp-only --setup-mcp" : (state.skillsOnly ? "--skills-only" : "--full");
+        const tFlag = state.target !== "detected" ? " --target " + state.target : "";
+        cmd = `Download https://github.com/bhedanikhilkumar-code/animate-anything/archive/refs/heads/main.zip, extract it, and run \`python3 install.py ${pyMode}${tFlag}\` (or \`py install.py ${pyMode}${tFlag}\` on Windows).`;
       }
       document.getElementById("install-cmd").textContent = cmd;
     }
@@ -898,23 +896,19 @@
       targetTabs.appendChild(btn);
     });
 
-    document.getElementById("setup-deps-toggle").addEventListener("change", e => {
-      state.setupDeps = e.target.checked;
-      updateInstallCmd();
-    });
-    document.getElementById("setup-mcp-toggle").addEventListener("change", e => {
-      state.setupMcp = e.target.checked;
-      if (!state.setupMcp && state.mcpOnly) {
-        state.mcpOnly = false;
-        document.getElementById("mcp-only-toggle").checked = false;
-      }
-      updateInstallCmd();
-    });
     document.getElementById("mcp-only-toggle").addEventListener("change", e => {
       state.mcpOnly = e.target.checked;
       if (state.mcpOnly) {
-        state.setupMcp = true;
-        document.getElementById("setup-mcp-toggle").checked = true;
+        state.skillsOnly = false;
+        document.getElementById("skills-only-toggle").checked = false;
+      }
+      updateInstallCmd();
+    });
+    document.getElementById("skills-only-toggle").addEventListener("change", e => {
+      state.skillsOnly = e.target.checked;
+      if (state.skillsOnly) {
+        state.mcpOnly = false;
+        document.getElementById("mcp-only-toggle").checked = false;
       }
       updateInstallCmd();
     });

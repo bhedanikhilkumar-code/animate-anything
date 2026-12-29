@@ -61,23 +61,28 @@ Start a **new session** and confirm all six appear (lowercase):
 
 ---
 
-## 03. Connect Higgsfield MCP (One Command — for `/zachdfilms` only)
+## 03. MCP Setup (Included Automatically — Zero Flags)
 
-The easiest way to configure **Higgsfield MCP** (`https://mcp.higgsfield.ai/mcp`) safely across all your tools (preserves existing servers + makes `.bak` backups):
+The default `quick-install.sh` / `quick-install.ps1` command **already installs and configures both MCP servers**:
+
+1. **`animate-anything`** (local stdio MCP server at `~/.animate-anything/mcp_server.py` — 100% free & offline)
+2. **`higgsfield`** (remote MCP at `https://mcp.higgsfield.ai/mcp` — only needed for `/zachdfilms`)
+
+Want to run **only** MCP setup?
 
 ```bash
-# macOS / Linux / Git Bash (MCP only)
-curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --mcp-only --setup-mcp
-
-# Or install Skills + Playwright/Chromium/ffmpeg + Higgsfield MCP together:
-curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --target all --setup-deps --setup-mcp
+# macOS / Linux / Git Bash
+curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-mcp.sh | bash
 ```
 
-*(Windows PowerShell: `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.ps1))) --mcp-only --setup-mcp` — see [PLATFORMS.md](PLATFORMS.md) for every config file written and manual setup.)*
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-mcp.ps1 | iex
+```
 
-Then reload your tool and sign in once inside it (e.g., `/mcp`, `opencode mcp auth higgsfield`, `codex mcp login higgsfield`, or Plugins → MCP Servers → Authenticate).
+Then reload your tool. For `/zachdfilms`, sign in once inside it (e.g., `/mcp`, `opencode mcp auth higgsfield`, `codex mcp login higgsfield`, or Plugins -> MCP Servers -> Authenticate).
 
-> **Tip:** Want to know the cost first? Ask *"How many credits will this use?"* before generating.
+> **Tip:** Want to know the Higgsfield cost first? Ask *"How many credits will this use?"* before generating.
 
 ---
 

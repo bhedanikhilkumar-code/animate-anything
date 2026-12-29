@@ -19,8 +19,9 @@ short name from the question, like `moon-disappeared`.
 
 You need the **Higgsfield MCP server** (its tools include `generate_video`, `jobs_wait` and `balance`; they may need loading
 first). If it isn't connected, stop and tell the user how to add it:
-- **One command (all supported platforms):** run `python3 install.py --mcp-only --setup-mcp` (from `animate-anything`)
-  or `curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-install.sh | bash -s -- --mcp-only --setup-mcp`,
+- **One command (all supported platforms, zero flags):** run
+  `curl -fsSL https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-mcp.sh | bash`
+  (Windows: `irm https://raw.githubusercontent.com/bhedanikhilkumar-code/animate-anything/main/quick-mcp.ps1 | iex`),
   then reload the tool and sign in once (OAuth).
 - **Manual MCP setup** (Antigravity, OpenCode, Pi, Kiro, Kilo Code, VS Code / GitHub Copilot, Codex, Cursor, Windsurf):
   add a remote HTTP/Streamable MCP server named `higgsfield` pointing to `https://mcp.higgsfield.ai/mcp` and sign in.
